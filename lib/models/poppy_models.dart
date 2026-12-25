@@ -1,0 +1,214 @@
+import 'package:material_ui/material_ui.dart';
+import '../theme/poppy_theme.dart';
+
+enum ItemCategory {
+  kitchen('Kitchen', Icons.soup_kitchen_rounded, PoppyColors.yellow),
+  room('Room', Icons.bed_rounded, PoppyColors.pink),
+  me('Me', Icons.face_retouching_natural_rounded, PoppyColors.mint);
+
+  const ItemCategory(this.label, this.icon, this.chipColor);
+  final String label;
+  final IconData icon;
+  final Color chipColor;
+
+  static ItemCategory fromName(String? value) {
+    return ItemCategory.values.firstWhere(
+      (e) => e.name == value,
+      orElse: () => ItemCategory.me,
+    );
+  }
+}
+
+enum BuyTiming {
+  thisPayday('This payday'),
+  later('Later');
+
+  const BuyTiming(this.label);
+  final String label;
+
+  static BuyTiming fromName(String? value) {
+    return BuyTiming.values.firstWhere(
+      (e) => e.name == value,
+      orElse: () => BuyTiming.thisPayday,
+    );
+  }
+}
+
+enum TransactionType {
+  payday('Payday'),
+  spent('Spent');
+
+  const TransactionType(this.label);
+  final String label;
+
+  static TransactionType fromName(String? value) {
+    return TransactionType.values.firstWhere(
+      (e) => e.name == value,
+      orElse: () => TransactionType.spent,
+    );
+  }
+}
+
+class BuyItem {
+  const BuyItem({
+    required this.id,
+    required this.name,
+    required this.price,
+    required this.category,
+    required this.timing,
+    required this.createdAt,
+    this.isChecked = false,
+    this.linkedTransactionId,
+  });
+
+  final String id;
+  final String name;
+  final double price;
+  final ItemCategory category;
+  final BuyTiming timing;
+  final DateTime createdAt;
+  final bool isChecked;
+  final String? linkedTransactionId;
+
+  BuyItem copyWith({
+    String? id,
+    String? name,
+    double? price,
+    ItemCategory? category,
+    BuyTiming? timing,
+    DateTime? createdAt,
+    bool? isChecked,
+    String? linkedTransactionId,
+    bool clearLinkedTransactionId = false,
+  }) {
+    return BuyItem(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      price: price ?? this.price,
+      category: category ?? this.category,
+      timing: timing ?? this.timing,
+      createdAt: createdAt ?? this.createdAt,
+      isChecked: isChecked ?? this.isChecked,
+      linkedTransactionId: clearLinkedTransactionId
+          ? null
+          : (linkedTransactionId ?? this.linkedTransactionId),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'price': price,
+        'category': category.name,
+        'timing': timing.name,
+        'createdAt': createdAt.toIso8601String(),
+        'isChecked': isChecked,
+        'linkedTransactionId': linkedTransactionId,
+      };
+
+  factory BuyItem.fromJson(Map<String, dynamic> json) {
+    return BuyItem(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      price: (json['price'] as num).toDouble(),
+      category: ItemCategory.fromName(json['category'] as String?),
+      timing: BuyTiming.fromName(json['timing'] as String?),
+      createdAt: DateTime.parse(json['createdAt'] as String),
+      isChecked: json['isChecked'] as bool? ?? false,
+      linkedTransactionId: json['linkedTransactionId'] as String?,
+    );
+  }
+}
+
+class MoneyTransaction {
+  const MoneyTransaction({
+    required this.id,
+    required this.type,
+    required this.amount,
+    required this.date,
+    this.note = '',
+    this.linkedItemId,
+  });
+
+  final String id;
+  final TransactionType type;
+  final double amount;
+  final DateTime date;
+  final String note;
+  final String? linkedItemId;
+
+  MoneyTransaction copyWith({
+    String? id,
+    TransactionType? type,
+    double? amount,
+    DateTime? date,
+    String? note,
+    String? linkedItemId,
+  }) {
+    return MoneyTransaction(
+      id: id ?? this.id,
+      type: type ?? this.type,
+      amount: amount ?? this.amount,
+      date: date ?? this.date,
+      note: note ?? this.note,
+      linkedItemId: linkedItemId ?? this.linkedItemId,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'type': type.name,
+        'amount': amount,
+        'date': date.toIso8601String(),
+        'note': note,
+        'linkedItemId': linkedItemId,
+      };
+
+  factory MoneyTransaction.fromJson(Map<String, dynamic> json) {
+    return MoneyTransaction(
+      id: json['id'] as String,
+      type: TransactionType.fromName(json['type'] as String?),
+      amount: (json['amount'] as num).toDouble(),
+      date: DateTime.parse(json['date'] as String),
+      note: json['note'] as String? ?? '',
+      linkedItemId: json['linkedItemId'] as String?,
+    );
+  }
+}
+
+String formatPeso(double amount) {
+  final isNegative = amount < 0;
+  final abs = amount.abs();
+  final hasDecimals = (abs - abs.truncateToDouble()).abs() > 0.005;
+  final fixed = hasDecimals ? abs.toStringAsFixed(2) : abs.toStringAsFixed(0);
+  final parts = fixed.split('.');
+  final intPart = parts[0];
+  final buffer = StringBuffer();
+  for (var i = 0; i < intPart.length; i++) {
+    if (i > 0 && (intPart.length - i) % 3 == 0) {
+      buffer.write(',');
+    }
+    buffer.write(intPart[i]);
+  }
+  final formatted =
+      parts.length > 1 ? '${buffer.toString()}.${parts[1]}' : buffer.toString();
+  return '${isNegative ? '-' : ''}₱$formatted';
+}
+
+String formatShortDate(DateTime date) {
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  return '${months[date.month - 1]} ${date.day}, ${date.year}';
+}
