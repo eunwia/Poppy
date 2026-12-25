@@ -7,7 +7,12 @@ enum ItemCategory {
   appliances('Appliances', Icons.kitchen_rounded, PoppyColors.skyTop),
   gadget('Gadget', Icons.devices_rounded, PoppyColors.softPink),
   household('Household', Icons.home_rounded, PoppyColors.softYellow),
-  selfCare('Self', Icons.face_retouching_natural_rounded, PoppyColors.softPink);
+  selfCare('Self', Icons.face_retouching_natural_rounded, PoppyColors.softPink),
+  onlineShopping(
+    'Online shopping',
+    Icons.local_shipping_rounded,
+    PoppyColors.softPink,
+  );
 
   const ItemCategory(this.label, this.icon, this.chipColor);
   final String label;
@@ -21,6 +26,23 @@ enum ItemCategory {
     return ItemCategory.values.firstWhere(
       (e) => e.name == value,
       orElse: () => ItemCategory.selfCare,
+    );
+  }
+}
+
+enum OnlinePlatform {
+  shopee('Shopee'),
+  tiktok('TikTok'),
+  pinduoduo('Pinduoduo');
+
+  const OnlinePlatform(this.label);
+  final String label;
+
+  static OnlinePlatform? fromName(String? value) {
+    if (value == null) return null;
+    return OnlinePlatform.values.firstWhere(
+      (e) => e.name == value,
+      orElse: () => OnlinePlatform.shopee,
     );
   }
 }
@@ -83,6 +105,7 @@ class BuyItem {
     required this.category,
     required this.timing,
     required this.createdAt,
+    this.platform,
     this.isChecked = false,
     this.linkedTransactionId,
     this.archivedAt,
@@ -94,6 +117,7 @@ class BuyItem {
   final ItemCategory category;
   final BuyTiming timing;
   final DateTime createdAt;
+  final OnlinePlatform? platform;
   final bool isChecked;
   final String? linkedTransactionId;
   final DateTime? archivedAt;
@@ -105,6 +129,8 @@ class BuyItem {
     ItemCategory? category,
     BuyTiming? timing,
     DateTime? createdAt,
+    OnlinePlatform? platform,
+    bool clearPlatform = false,
     bool? isChecked,
     String? linkedTransactionId,
     bool clearLinkedTransactionId = false,
@@ -118,6 +144,7 @@ class BuyItem {
       category: category ?? this.category,
       timing: timing ?? this.timing,
       createdAt: createdAt ?? this.createdAt,
+      platform: clearPlatform ? null : (platform ?? this.platform),
       isChecked: isChecked ?? this.isChecked,
       linkedTransactionId: clearLinkedTransactionId
           ? null
@@ -133,6 +160,7 @@ class BuyItem {
         'category': category.name,
         'timing': timing.name,
         'createdAt': createdAt.toIso8601String(),
+        'platform': platform?.name,
         'isChecked': isChecked,
         'linkedTransactionId': linkedTransactionId,
         'archivedAt': archivedAt?.toIso8601String(),
@@ -146,6 +174,7 @@ class BuyItem {
       category: ItemCategory.fromName(json['category'] as String?),
       timing: BuyTiming.fromName(json['timing'] as String?),
       createdAt: DateTime.parse(json['createdAt'] as String),
+      platform: OnlinePlatform.fromName(json['platform'] as String?),
       isChecked: json['isChecked'] as bool? ?? false,
       linkedTransactionId: json['linkedTransactionId'] as String?,
       archivedAt: json['archivedAt'] != null

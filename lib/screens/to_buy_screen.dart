@@ -6,25 +6,47 @@ import '../widgets/poppy_widgets.dart';
 import 'add_item_screen.dart';
 import 'item_history_screen.dart';
 
-class ToBuyScreen extends StatelessWidget {
+enum _BuySection {
+  general('General'),
+  onlineShopping('Online shopping');
+
+  const _BuySection(this.label);
+  final String label;
+}
+
+class ToBuyScreen extends StatefulWidget {
   const ToBuyScreen({super.key, required this.store});
 
   final PoppyStore store;
 
+  @override
+  State<ToBuyScreen> createState() => _ToBuyScreenState();
+}
+
+class _ToBuyScreenState extends State<ToBuyScreen> {
+  _BuySection _section = _BuySection.general;
+
   Future<void> _openAddItem(BuildContext context, {BuyItem? item}) async {
-    await showAddItemDialog(context, store: store, existingItem: item);
+    await showAddItemDialog(
+      context,
+      store: widget.store,
+      existingItem: item,
+      initialCategory: _section == _BuySection.onlineShopping
+          ? ItemCategory.onlineShopping
+          : null,
+    );
   }
 
   Future<void> _openItemHistory(BuildContext context) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => ItemHistoryScreen(store: store),
+        builder: (_) => ItemHistoryScreen(store: widget.store),
       ),
     );
   }
 
   Future<void> _handleToggle(BuildContext context, BuyItem item) async {
-    final checkedNow = await store.toggleItemChecked(item.id);
+    final checkedNow = await widget.store.toggleItemChecked(item.id);
     if (!context.mounted) return;
     if (checkedNow) {
       await showPoppyPopup(
@@ -40,7 +62,7 @@ class ToBuyScreen extends StatelessWidget {
   }
 
   Future<void> _handleArchive(BuildContext context) async {
-    final count = await store.archiveBoughtItems();
+    final count = await widget.store.archiveBoughtItems();
     if (!context.mounted || count == 0) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -54,12 +76,31 @@ class ToBuyScreen extends StatelessWidget {
     );
   }
 
+  bool _matchesSection(BuyItem item) {
+    if (_section == _BuySection.onlineShopping) {
+      return item.category == ItemCategory.onlineShopping;
+    }
+    return item.category != ItemCategory.onlineShopping;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final items = store.items;
-    final uncheckedItems = items.where((e) => !e.isChecked).toList();
-    final boughtItems = items.where((e) => e.isChecked).toList();
-    final remainingCount = uncheckedItems.length;
+    final store = widget.store;
+    final allItems = store.items;
+    final sectionItems = allItems.where(_matchesSection).toList();
+    final uncheckedItems = sectionItems.where((e) => !e.isChecked).toList();
+    final boughtItems = sectionItems.where((e) => e.isChecked).toList();
+    final remainingCount = allItems.where((e) => !e.isChecked).length;
+    final generalUncheckedCount = allItems
+        .where(
+          (e) => !e.isChecked && e.category != ItemCategory.onlineShopping,
+        )
+        .length;
+    final onlineUncheckedCount = allItems
+        .where(
+          (e) => !e.isChecked && e.category == ItemCategory.onlineShopping,
+        )
+        .length;
 
     return SafeArea(
       bottom: false,
@@ -219,8 +260,61 @@ class ToBuyScreen extends StatelessWidget {
               ],
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
+            child: Row(
+              children: _BuySection.values.map((sec) {
+                final selected = _section == sec;
+                final count = sec == _BuySection.general
+                    ? generalUncheckedCount
+                    : onlineUncheckedCount;
+                return Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(
+                      right: sec == _BuySection.general ? 8 : 0,
+                    ),
+                    child: GestureDetector(
+                      onTap: () => setState(() => _section = sec),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 140),
+                        height: 38,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: selected
+                              ? PoppyColors.white
+                              : PoppyColors.frost,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: selected
+                              ? [
+                                  BoxShadow(
+                                    color: PoppyColors.ink.withValues(
+                                      alpha: 0.08,
+                                    ),
+                                    offset: const Offset(0, 3),
+                                    blurRadius: 8,
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: Text(
+                          '${sec.label} ($count)',
+                          style: TextStyle(
+                            fontFamily: 'Fredoka',
+                            fontSize: 13.5,
+                            fontWeight:
+                                selected ? FontWeight.w700 : FontWeight.w500,
+                            color: PoppyColors.ink,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
           Expanded(
-            child: items.isEmpty
+            child: sectionItems.isEmpty
                 ? Center(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.symmetric(
@@ -482,7 +576,10 @@ class _FinchBuyItemRow extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        '${item.category.label} · ${item.timing.label}',
+                        item.category == ItemCategory.onlineShopping &&
+                                item.platform != null
+                            ? '${item.category.label} · ${item.platform!.label} · ${item.timing.label}'
+                            : '${item.category.label} · ${item.timing.label}',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                               fontSize: 12,
                             ),

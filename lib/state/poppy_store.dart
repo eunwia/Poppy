@@ -171,6 +171,7 @@ class PoppyStore extends ChangeNotifier {
     required double price,
     required ItemCategory category,
     required BuyTiming timing,
+    OnlinePlatform? platform,
   }) async {
     final item = BuyItem(
       id: _nextId('item'),
@@ -178,6 +179,7 @@ class PoppyStore extends ChangeNotifier {
       price: price,
       category: category,
       timing: timing,
+      platform: category == ItemCategory.onlineShopping ? platform : null,
       createdAt: DateTime.now(),
     );
     _items.insert(0, item);
@@ -191,6 +193,7 @@ class PoppyStore extends ChangeNotifier {
     required double price,
     required ItemCategory category,
     required BuyTiming timing,
+    OnlinePlatform? platform,
   }) async {
     final index = _items.indexWhere((e) => e.id == id);
     if (index == -1) return;
@@ -201,6 +204,8 @@ class PoppyStore extends ChangeNotifier {
       price: price,
       category: category,
       timing: timing,
+      platform: category == ItemCategory.onlineShopping ? platform : null,
+      clearPlatform: category != ItemCategory.onlineShopping,
     );
     _items[index] = updated;
 

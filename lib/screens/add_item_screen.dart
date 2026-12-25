@@ -9,10 +9,15 @@ Future<void> showAddItemDialog(
   BuildContext context, {
   required PoppyStore store,
   BuyItem? existingItem,
+  ItemCategory? initialCategory,
 }) {
   return showDialog<void>(
     context: context,
-    builder: (_) => AddItemDialog(store: store, existingItem: existingItem),
+    builder: (_) => AddItemDialog(
+      store: store,
+      existingItem: existingItem,
+      initialCategory: initialCategory,
+    ),
   );
 }
 
@@ -21,10 +26,12 @@ class AddItemDialog extends StatefulWidget {
     super.key,
     required this.store,
     this.existingItem,
+    this.initialCategory,
   });
 
   final PoppyStore store;
   final BuyItem? existingItem;
+  final ItemCategory? initialCategory;
 
   @override
   State<AddItemDialog> createState() => _AddItemDialogState();
@@ -36,6 +43,7 @@ class _AddItemDialogState extends State<AddItemDialog> {
 
   late ItemCategory _category;
   late BuyTiming _timing;
+  OnlinePlatform _platform = OnlinePlatform.shopee;
   String? _errorText;
 
   bool get _isEditing => widget.existingItem != null;
@@ -53,8 +61,9 @@ class _AddItemDialogState extends State<AddItemDialog> {
           : existing.price.toStringAsFixed(2);
       _category = existing.category;
       _timing = existing.timing;
+      _platform = existing.platform ?? OnlinePlatform.shopee;
     } else {
-      _category = ItemCategory.groceries;
+      _category = widget.initialCategory ?? ItemCategory.groceries;
       _timing = BuyTiming.thisPayday;
     }
     _priceController.addListener(() => setState(() {}));
@@ -99,6 +108,7 @@ class _AddItemDialogState extends State<AddItemDialog> {
         price: price,
         category: _category,
         timing: _timing,
+        platform: _category == ItemCategory.onlineShopping ? _platform : null,
       );
     } else {
       await widget.store.addItem(
@@ -106,6 +116,7 @@ class _AddItemDialogState extends State<AddItemDialog> {
         price: price,
         category: _category,
         timing: _timing,
+        platform: _category == ItemCategory.onlineShopping ? _platform : null,
       );
     }
     if (mounted) Navigator.of(context).pop();
@@ -319,6 +330,39 @@ class _AddItemDialogState extends State<AddItemDialog> {
                   );
                 }).toList(),
               ),
+              if (_category == ItemCategory.onlineShopping) ...[
+                const SizedBox(height: 14),
+                Text(
+                  'Platform',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 6),
+                DropdownButtonFormField<OnlinePlatform>(
+                  initialValue: _platform,
+                  isExpanded: true,
+                  borderRadius: BorderRadius.circular(18),
+                  dropdownColor: PoppyColors.white,
+                  icon: const Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    color: PoppyColors.ink,
+                  ),
+                  decoration: _inputDecoration(hintText: 'Select platform'),
+                  items: OnlinePlatform.values.map((p) {
+                    return DropdownMenuItem<OnlinePlatform>(
+                      value: p,
+                      child: Text(
+                        p.label,
+                        style: Theme.of(context).textTheme.bodyLarge,
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _platform = value);
+                    }
+                  },
+                ),
+              ],
               if (_errorText != null) ...[
                 const SizedBox(height: 12),
                 Text(
