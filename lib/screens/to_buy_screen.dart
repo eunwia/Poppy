@@ -95,9 +95,9 @@ class ToBuyScreen extends StatelessWidget {
             child: Row(
               children: [
                 const Icon(
-                  Icons.track_changes_rounded,
+                  Icons.pets_rounded,
                   size: 20,
-                  color: PoppyColors.red,
+                  color: PoppyColors.white,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
