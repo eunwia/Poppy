@@ -46,6 +46,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final selectedMood = widget.store.moodForDate(_selectedDate);
     const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const shortWeekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const fullMonths = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
 
     return SafeArea(
       bottom: false,
@@ -55,10 +69,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 PoppyFrostPill(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(8),
                   borderRadius: 999,
                   onTap: () => _changeMonth(-1),
                   child: const Icon(
@@ -67,14 +81,27 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     size: 22,
                   ),
                 ),
-                const SizedBox(width: 14),
-                Text(
-                  '$year.${month.toString().padLeft(2, '0')}',
-                  style: Theme.of(context).textTheme.headlineMedium,
+                Column(
+                  children: [
+                    Text(
+                      fullMonths[month - 1],
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: PoppyColors.ink.withValues(alpha: 0.78),
+                          ),
+                    ),
+                    Text(
+                      '${_selectedDate.day}, $year',
+                      style:
+                          Theme.of(context).textTheme.headlineLarge?.copyWith(
+                                fontSize: 26,
+                              ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 14),
                 PoppyFrostPill(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(8),
                   borderRadius: 999,
                   onTap: () => _changeMonth(1),
                   child: const Icon(
@@ -456,6 +483,23 @@ class _CatMoodPainter extends CustomPainter {
           ..quadraticBezierTo(w * 0.445, h * 0.71, w * 0.50, h * 0.64)
           ..quadraticBezierTo(w * 0.555, h * 0.71, w * 0.61, h * 0.64);
         canvas.drawPath(catSmile, faceStroke);
+
+      case DayMood.absent:
+        // Little X / droopy eyes + small flat/sad mouth.
+        canvas.drawCircle(
+          Offset(w * 0.36, h * 0.53),
+          w * 0.052,
+          eyeFill,
+        );
+        canvas.drawCircle(
+          Offset(w * 0.64, h * 0.53),
+          w * 0.052,
+          eyeFill,
+        );
+        final sadMouth = Path()
+          ..moveTo(w * 0.42, h * 0.69)
+          ..quadraticBezierTo(w * 0.50, h * 0.62, w * 0.58, h * 0.69);
+        canvas.drawPath(sadMouth, faceStroke);
     }
   }
 

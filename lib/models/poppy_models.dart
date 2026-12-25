@@ -59,7 +59,8 @@ enum DayMood {
   workDay('Work day', Color(0xFFA8D8FF)),
   holiday('Holiday', Color(0xFFFF9EB5)),
   restDay('Rest day', Color(0xFFB5EAD7)),
-  payDay('Pay day', Color(0xFFFFD55C));
+  payDay('Pay day', Color(0xFFFFD55C)),
+  absent('Absent', Color(0xFFD6D2FA));
 
   const DayMood(this.label, this.color);
   final String label;
