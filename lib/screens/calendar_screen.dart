@@ -273,6 +273,7 @@ class _DayMoodDialogState extends State<_DayMoodDialog> {
   DayMood? _selectedMood;
   late final TextEditingController _noteController;
   late final TextEditingController _paycheckController;
+  String? _errorText;
 
   @override
   void initState() {
@@ -302,6 +303,12 @@ class _DayMoodDialogState extends State<_DayMoodDialog> {
     final rawAmount = _paycheckController.text.trim().replaceAll(',', '');
     final parsedAmount =
         _selectedMood == DayMood.payDay ? double.tryParse(rawAmount) : null;
+
+    if (_selectedMood == DayMood.payDay &&
+        (parsedAmount == null || parsedAmount <= 0)) {
+      setState(() => _errorText = 'Please enter your paycheck amount.');
+      return;
+    }
 
     await widget.store.setDayMood(
       widget.date,
@@ -364,7 +371,10 @@ class _DayMoodDialogState extends State<_DayMoodDialog> {
                 children: DayMood.values.map((mood) {
                   final active = _selectedMood == mood;
                   return GestureDetector(
-                    onTap: () => setState(() => _selectedMood = mood),
+                    onTap: () => setState(() {
+                      _selectedMood = mood;
+                      _errorText = null;
+                    }),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 140),
                       padding: const EdgeInsets.symmetric(
@@ -444,10 +454,15 @@ class _DayMoodDialogState extends State<_DayMoodDialog> {
                     FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
                   ],
                   style: Theme.of(context).textTheme.titleMedium,
+                  onChanged: (_) {
+                    if (_errorText != null) {
+                      setState(() => _errorText = null);
+                    }
+                  },
                   decoration: InputDecoration(
                     prefixText: '₱ ',
                     prefixStyle: Theme.of(context).textTheme.titleMedium,
-                    hintText: 'Paycheck amount (optional)',
+                    hintText: 'Paycheck amount',
                     hintStyle: TextStyle(
                       fontFamily: 'Fredoka',
                       fontWeight: FontWeight.w400,
@@ -470,6 +485,17 @@ class _DayMoodDialogState extends State<_DayMoodDialog> {
                         width: 1.5,
                       ),
                     ),
+                  ),
+                ),
+              ],
+              if (_errorText != null) ...[
+                const SizedBox(height: 10),
+                Text(
+                  _errorText!,
+                  style: const TextStyle(
+                    fontFamily: 'Fredoka',
+                    color: PoppyColors.red,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],

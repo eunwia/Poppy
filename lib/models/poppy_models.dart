@@ -85,6 +85,7 @@ class BuyItem {
     required this.createdAt,
     this.isChecked = false,
     this.linkedTransactionId,
+    this.archivedAt,
   });
 
   final String id;
@@ -95,6 +96,7 @@ class BuyItem {
   final DateTime createdAt;
   final bool isChecked;
   final String? linkedTransactionId;
+  final DateTime? archivedAt;
 
   BuyItem copyWith({
     String? id,
@@ -106,6 +108,7 @@ class BuyItem {
     bool? isChecked,
     String? linkedTransactionId,
     bool clearLinkedTransactionId = false,
+    DateTime? archivedAt,
   }) {
     return BuyItem(
       id: id ?? this.id,
@@ -118,6 +121,7 @@ class BuyItem {
       linkedTransactionId: clearLinkedTransactionId
           ? null
           : (linkedTransactionId ?? this.linkedTransactionId),
+      archivedAt: archivedAt ?? this.archivedAt,
     );
   }
 
@@ -130,6 +134,7 @@ class BuyItem {
         'createdAt': createdAt.toIso8601String(),
         'isChecked': isChecked,
         'linkedTransactionId': linkedTransactionId,
+        'archivedAt': archivedAt?.toIso8601String(),
       };
 
   factory BuyItem.fromJson(Map<String, dynamic> json) {
@@ -142,6 +147,9 @@ class BuyItem {
       createdAt: DateTime.parse(json['createdAt'] as String),
       isChecked: json['isChecked'] as bool? ?? false,
       linkedTransactionId: json['linkedTransactionId'] as String?,
+      archivedAt: json['archivedAt'] != null
+          ? DateTime.parse(json['archivedAt'] as String)
+          : null,
     );
   }
 }
@@ -237,4 +245,11 @@ String formatShortDate(DateTime date) {
     'Dec',
   ];
   return '${months[date.month - 1]} ${date.day}, ${date.year}';
+}
+
+String formatDateTime(DateTime date) {
+  final hour12 = date.hour % 12 == 0 ? 12 : date.hour % 12;
+  final minute = date.minute.toString().padLeft(2, '0');
+  final period = date.hour >= 12 ? 'PM' : 'AM';
+  return '${formatShortDate(date)} · $hour12:$minute $period';
 }

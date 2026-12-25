@@ -14,6 +14,15 @@ class ToBuyScreen extends StatelessWidget {
     await showAddItemDialog(context, store: store, existingItem: item);
   }
 
+  Future<void> _openItemHistory(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _ItemHistorySheet(store: store),
+    );
+  }
+
   Future<void> _handleToggle(BuildContext context, BuyItem item) async {
     final checkedNow = await store.toggleItemChecked(item.id);
     if (!context.mounted) return;
@@ -30,10 +39,27 @@ class ToBuyScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _handleArchive(BuildContext context) async {
+    final count = await store.archiveBoughtItems();
+    if (!context.mounted || count == 0) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          count == 1
+              ? 'Archived 1 item to Item history'
+              : 'Archived $count items to Item history',
+        ),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final items = store.items;
-    final remainingCount = items.where((e) => !e.isChecked).length;
+    final uncheckedItems = items.where((e) => !e.isChecked).toList();
+    final boughtItems = items.where((e) => e.isChecked).toList();
+    final remainingCount = uncheckedItems.length;
 
     return SafeArea(
       bottom: false,
@@ -64,6 +90,34 @@ class ToBuyScreen extends StatelessWidget {
                                 .textTheme
                                 .bodyMedium
                                 ?.copyWith(color: PoppyColors.ink),
+                          ),
+                        ],
+                      ),
+                    ),
+                    PoppyFrostPill(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      borderRadius: 18,
+                      onTap: () => _openItemHistory(context),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.inventory_2_rounded,
+                            size: 16,
+                            color: PoppyColors.ink,
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            'Item history',
+                            style:
+                                Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: PoppyColors.ink,
+                                    ),
                           ),
                         ],
                       ),
@@ -207,25 +261,219 @@ class ToBuyScreen extends StatelessWidget {
                       ),
                     ),
                   )
-                : ListView.separated(
+                : ListView(
                     padding: const EdgeInsets.fromLTRB(18, 4, 18, 22),
-                    itemCount: items.length + 1,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      if (index == items.length) {
-                        return _AddGoalFooterRow(
-                          onTap: () => _openAddItem(context),
-                        );
-                      }
-                      final item = items[index];
-                      return _FinchBuyItemRow(
-                        item: item,
-                        onToggle: () => _handleToggle(context, item),
-                        onTap: () => _openAddItem(context, item: item),
-                      );
-                    },
+                    children: [
+                      for (final item in uncheckedItems) ...[
+                        _FinchBuyItemRow(
+                          item: item,
+                          onToggle: () => _handleToggle(context, item),
+                          onTap: () => _openAddItem(context, item: item),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                      _AddGoalFooterRow(
+                        onTap: () => _openAddItem(context),
+                      ),
+                      if (boughtItems.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.shopping_bag_rounded,
+                              size: 18,
+                              color: PoppyColors.white,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Already bought (${boughtItems.length})',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                            ),
+                            GestureDetector(
+                              onTap: () => _handleArchive(context),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 6,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: PoppyColors.yellow,
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: const Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.archive_rounded,
+                                      size: 15,
+                                      color: PoppyColors.ink,
+                                    ),
+                                    SizedBox(width: 5),
+                                    Text(
+                                      'Archive list',
+                                      style: TextStyle(
+                                        fontFamily: 'Fredoka',
+                                        fontSize: 12.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: PoppyColors.ink,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        for (final item in boughtItems) ...[
+                          _FinchBuyItemRow(
+                            item: item,
+                            onToggle: () => _handleToggle(context, item),
+                            onTap: () => _openAddItem(context, item: item),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
+                      ],
+                    ],
                   ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ItemHistorySheet extends StatelessWidget {
+  const _ItemHistorySheet({required this.store});
+
+  final PoppyStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final archived = store.archivedItems;
+
+    return Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.78,
+      ),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
+      decoration: const BoxDecoration(
+        color: PoppyColors.white,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.inventory_2_rounded,
+                color: PoppyColors.ink,
+                size: 22,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Item history',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+              ),
+              IconButton(
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.close_rounded, color: PoppyColors.ink),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          if (archived.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const PoppyMascotFrame(
+                    assetPath: 'assets/cat-empty.png',
+                    size: 130,
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'No archived items yet',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ],
+              ),
+            )
+          else
+            Flexible(
+              child: ListView.separated(
+                shrinkWrap: true,
+                itemCount: archived.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
+                itemBuilder: (context, index) {
+                  final item = archived[index];
+                  final loggedAt = item.archivedAt ?? item.createdAt;
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: PoppyColors.inputBg,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: item.category.chipColor,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            item.category.icon,
+                            size: 20,
+                            color: PoppyColors.ink,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                '${item.category.label} · ${formatDateTime(loggedAt)}',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(fontSize: 12),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          formatPeso(item.price),
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
         ],
       ),
     );
@@ -343,7 +591,7 @@ class _FinchBuyItemRow extends StatelessWidget {
         Expanded(
           child: PoppyCard(
             color: item.isChecked
-                ? PoppyColors.white.withValues(alpha: 0.75)
+                ? PoppyColors.white.withValues(alpha: 0.78)
                 : PoppyColors.white,
             padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
             borderRadius: 18,

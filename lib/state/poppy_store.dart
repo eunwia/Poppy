@@ -7,6 +7,7 @@ class PoppyStore extends ChangeNotifier {
   PoppyStore([this._prefs]);
 
   static const _itemsKey = 'poppy_buy_items_v1';
+  static const _archivedItemsKey = 'poppy_archived_items_v1';
   static const _transactionsKey = 'poppy_transactions_v1';
   static const _dayMoodsKey = 'poppy_day_moods_v1';
   static const _dayNotesKey = 'poppy_day_notes_v1';
@@ -17,6 +18,7 @@ class PoppyStore extends ChangeNotifier {
   int _idCounter = 0;
 
   final List<BuyItem> _items = [];
+  final List<BuyItem> _archivedItems = [];
   final List<MoneyTransaction> _transactions = [];
   final Map<String, DayMood> _dayMoods = {};
   final Map<String, String> _dayNotes = {};
@@ -24,6 +26,7 @@ class PoppyStore extends ChangeNotifier {
 
   bool get isLoaded => _loaded;
   List<BuyItem> get items => List.unmodifiable(_items);
+  List<BuyItem> get archivedItems => List.unmodifiable(_archivedItems);
   List<MoneyTransaction> get transactions => List.unmodifiable(_transactions);
   Map<String, DayMood> get dayMoods => Map.unmodifiable(_dayMoods);
 
@@ -73,6 +76,16 @@ class PoppyStore extends ChangeNotifier {
     if (rawItems != null && rawItems.isNotEmpty) {
       final decoded = jsonDecode(rawItems) as List<dynamic>;
       _items
+        ..clear()
+        ..addAll(
+          decoded.map((e) => BuyItem.fromJson(e as Map<String, dynamic>)),
+        );
+    }
+
+    final rawArchived = _prefs!.getString(_archivedItemsKey);
+    if (rawArchived != null && rawArchived.isNotEmpty) {
+      final decoded = jsonDecode(rawArchived) as List<dynamic>;
+      _archivedItems
         ..clear()
         ..addAll(
           decoded.map((e) => BuyItem.fromJson(e as Map<String, dynamic>)),
@@ -130,6 +143,10 @@ class PoppyStore extends ChangeNotifier {
     await _prefs!.setString(
       _itemsKey,
       jsonEncode(_items.map((e) => e.toJson()).toList()),
+    );
+    await _prefs!.setString(
+      _archivedItemsKey,
+      jsonEncode(_archivedItems.map((e) => e.toJson()).toList()),
     );
     await _prefs!.setString(
       _transactionsKey,
@@ -208,6 +225,21 @@ class PoppyStore extends ChangeNotifier {
     _items.removeWhere((e) => e.id == id);
     notifyListeners();
     await _persist();
+  }
+
+  /// Archives all checked-off (bought) items into Item History with a timestamp.
+  Future<int> archiveBoughtItems() async {
+    final bought = _items.where((e) => e.isChecked).toList();
+    if (bought.isEmpty) return 0;
+
+    final now = DateTime.now();
+    for (final item in bought.reversed) {
+      _archivedItems.insert(0, item.copyWith(archivedAt: now));
+    }
+    _items.removeWhere((e) => e.isChecked);
+    notifyListeners();
+    await _persist();
+    return bought.length;
   }
 
   /// Toggles an item's checked state.

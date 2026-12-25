@@ -51,6 +51,15 @@ void main() {
     expect(store.moneyLeft, 5000);
     expect(store.toBuyTotal, 1200);
     expect(store.transactions.length, 1);
+
+    // Re-check and archive moves Kettle to archivedItems with timestamp.
+    await store.toggleItemChecked(kettleId);
+    final archivedCount = await store.archiveBoughtItems();
+    expect(archivedCount, 1);
+    expect(store.items.length, 1);
+    expect(store.archivedItems.length, 1);
+    expect(store.archivedItems.first.name, 'Kettle');
+    expect(store.archivedItems.first.archivedAt, isNotNull);
   });
 
   testWidgets('Poppy bottom tabs navigate between Buy, Money, and History', (
