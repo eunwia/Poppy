@@ -1,17 +1,14 @@
-# poppy
+<p align="center">
+  <img src="assets/cat-wave.png" alt="Poppy" width="160" />
+</p>
 
-A new Flutter project.
+<h1 align="center">Poppy</h1>
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+- **Payday To-Buy List**: Track **Money left** and **To buy** totals in `₱`, organize items under **General** and **Online shopping** (Shopee, TikTok, Pinduoduo), and separate **This payday** from **Later** purchases.
+- **Heart Check-Off & Item History**: Checking an item's heart logs its price as spent in **History** and moves it to **Already bought**; unchecking removes the entry, and **Archive list** moves bought items into the dedicated **Item history** page with date/time logged, **Undo**, and **Delete** support.
+- **Money Log & Free to Use**: Log **Payday** and **Spent** entries with custom notes and dates, see live **Money left** and **Free to use** balances, and get cat-mascot alerts when a price or expense exceeds **Money left**.
+- **Cat Mood Calendar**: Log daily moods (**Work day**, **Holiday**, **Rest day**, **Pay day**, **Absent**) with optional notes—and automatically sync **Pay day** paycheck amounts to **Money left** and **History**.
+- **Transaction History**: Filter entries by **All**, **In**, or **Out**, and tap any transaction to edit or delete it.
+- **Offline-First & Custom Theme**: Works 100% offline with local `SharedPreferences` persistence, bundled `Fredoka` typography, and custom cat mascot & launcher icon assets.
