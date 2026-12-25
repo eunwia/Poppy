@@ -2,9 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/poppy_theme.dart';
 
 enum ItemCategory {
-  kitchen('Kitchen', Icons.soup_kitchen_rounded, PoppyColors.softYellow),
-  room('Room', Icons.bed_rounded, PoppyColors.softPink),
-  me('Me', Icons.face_retouching_natural_rounded, PoppyColors.mint);
+  groceries('Groceries', Icons.local_grocery_store_rounded, PoppyColors.mint),
+  food('Food', Icons.restaurant_rounded, PoppyColors.softYellow),
+  appliances('Appliances', Icons.kitchen_rounded, PoppyColors.skyTop),
+  gadget('Gadget', Icons.devices_rounded, PoppyColors.softPink),
+  household('Household', Icons.home_rounded, PoppyColors.softYellow),
+  selfCare('Self', Icons.face_retouching_natural_rounded, PoppyColors.softPink);
 
   const ItemCategory(this.label, this.icon, this.chipColor);
   final String label;
@@ -12,9 +15,12 @@ enum ItemCategory {
   final Color chipColor;
 
   static ItemCategory fromName(String? value) {
+    if (value == 'kitchen') return ItemCategory.food;
+    if (value == 'room') return ItemCategory.household;
+    if (value == 'me') return ItemCategory.selfCare;
     return ItemCategory.values.firstWhere(
       (e) => e.name == value,
-      orElse: () => ItemCategory.me,
+      orElse: () => ItemCategory.selfCare,
     );
   }
 }

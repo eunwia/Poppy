@@ -22,13 +22,13 @@ void main() {
     await store.addItem(
       name: 'Kettle',
       price: 1200,
-      category: ItemCategory.kitchen,
+      category: ItemCategory.appliances,
       timing: BuyTiming.thisPayday,
     );
     await store.addItem(
       name: 'Lamp',
       price: 800,
-      category: ItemCategory.room,
+      category: ItemCategory.household,
       timing: BuyTiming.later,
     );
 

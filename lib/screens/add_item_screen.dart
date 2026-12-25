@@ -5,8 +5,19 @@ import '../state/poppy_store.dart';
 import '../theme/poppy_theme.dart';
 import '../widgets/poppy_widgets.dart';
 
-class AddItemScreen extends StatefulWidget {
-  const AddItemScreen({
+Future<void> showAddItemDialog(
+  BuildContext context, {
+  required PoppyStore store,
+  BuyItem? existingItem,
+}) {
+  return showDialog<void>(
+    context: context,
+    builder: (_) => AddItemDialog(store: store, existingItem: existingItem),
+  );
+}
+
+class AddItemDialog extends StatefulWidget {
+  const AddItemDialog({
     super.key,
     required this.store,
     this.existingItem,
@@ -16,10 +27,10 @@ class AddItemScreen extends StatefulWidget {
   final BuyItem? existingItem;
 
   @override
-  State<AddItemScreen> createState() => _AddItemScreenState();
+  State<AddItemDialog> createState() => _AddItemDialogState();
 }
 
-class _AddItemScreenState extends State<AddItemScreen> {
+class _AddItemDialogState extends State<AddItemDialog> {
   final _nameController = TextEditingController();
   final _priceController = TextEditingController();
 
@@ -43,7 +54,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
       _category = existing.category;
       _timing = existing.timing;
     } else {
-      _category = ItemCategory.me;
+      _category = ItemCategory.groceries;
       _timing = BuyTiming.thisPayday;
     }
     _priceController.addListener(() => setState(() {}));
@@ -109,226 +120,241 @@ class _AddItemScreenState extends State<AddItemScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: PoppySkyBackground(
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    const PoppyMascotFrame(
-                      assetPath: 'assets/cat-shopping-bag.png',
-                      size: 84,
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _isEditing ? 'Edit item' : 'Add item',
-                            style: Theme.of(context).textTheme.headlineLarge,
-                          ),
-                          Text(
-                            'What are we eyeing?',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(color: PoppyColors.ink),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (_isEditing)
-                      IconButton(
-                        onPressed: _delete,
-                        tooltip: 'Delete item',
-                        icon: Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: const BoxDecoration(
-                            color: PoppyColors.white,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.delete_outline_rounded,
-                            color: PoppyColors.red,
-                            size: 22,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                PoppyCard(
-                  padding: const EdgeInsets.all(18),
-                  borderRadius: 24,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Item name',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: _nameController,
-                        textCapitalization: TextCapitalization.sentences,
-                        style: Theme.of(context).textTheme.bodyLarge,
-                        decoration:
-                            _inputDecoration(hintText: 'e.g. Matcha whisk'),
-                        onChanged: (_) {
-                          if (_errorText != null) {
-                            setState(() => _errorText = null);
-                          }
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Price',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      TextField(
-                        controller: _priceController,
-                        keyboardType:
-                            const TextInputType.numberWithOptions(decimal: true),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-                        ],
-                        style: Theme.of(context).textTheme.titleLarge,
-                        decoration: _inputDecoration(
-                          hintText: '0',
-                          prefixText: '₱ ',
-                        ),
-                        onChanged: (_) {
-                          if (_errorText != null) {
-                            setState(() => _errorText = null);
-                          }
-                        },
-                      ),
-                      if (_exceedsMoneyLeft) ...[
-                        const SizedBox(height: 14),
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: PoppyColors.softPink,
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Row(
-                            children: [
-                              const PoppyMascotFrame(
-                                assetPath: 'assets/cat-empty-wallet.png',
-                                size: 68,
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  'Heads up! This exceeds your Money left (${formatPeso(widget.store.moneyLeft)}).',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodyMedium
-                                      ?.copyWith(
-                                        color: PoppyColors.ink,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 18),
-                      Text(
-                        'Category',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: ItemCategory.values.map((cat) {
-                          final selected = _category == cat;
-                          return Expanded(
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                right: cat != ItemCategory.me ? 8 : 0,
-                              ),
-                              child: _SelectablePill(
-                                label: cat.label,
-                                icon: cat.icon,
-                                selected: selected,
-                                selectedColor: cat.chipColor,
-                                onTap: () => setState(() => _category = cat),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                      const SizedBox(height: 18),
-                      Text(
-                        'When',
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
-                        children: BuyTiming.values.map((timing) {
-                          final selected = _timing == timing;
-                          return Expanded(
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                right: timing == BuyTiming.thisPayday ? 10 : 0,
-                              ),
-                              child: _SelectablePill(
-                                label: timing.label,
-                                selected: selected,
-                                selectedColor: timing == BuyTiming.thisPayday
-                                    ? PoppyColors.softYellow
-                                    : PoppyColors.softPink,
-                                onTap: () => setState(() => _timing = timing),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                      if (_errorText != null) ...[
-                        const SizedBox(height: 14),
+    return Dialog(
+      backgroundColor: PoppyColors.white,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 440,
+          maxHeight: MediaQuery.of(context).size.height * 0.85,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const PoppyMascotFrame(
+                    assetPath: 'assets/cat-shopping-bag.png',
+                    size: 62,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          _errorText!,
-                          style: const TextStyle(
-                            fontFamily: 'Fredoka',
-                            color: PoppyColors.red,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          _isEditing ? 'Edit item' : 'Add item',
+                          style: Theme.of(context).textTheme.headlineMedium,
+                        ),
+                        Text(
+                          'What are we eyeing?',
+                          style: Theme.of(context).textTheme.bodyMedium,
                         ),
                       ],
+                    ),
+                  ),
+                  if (_isEditing)
+                    IconButton(
+                      onPressed: _delete,
+                      tooltip: 'Delete item',
+                      icon: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: const BoxDecoration(
+                          color: PoppyColors.softPink,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.delete_outline_rounded,
+                          color: PoppyColors.red,
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Item name',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 6),
+              TextField(
+                controller: _nameController,
+                textCapitalization: TextCapitalization.sentences,
+                style: Theme.of(context).textTheme.bodyLarge,
+                decoration: _inputDecoration(hintText: 'e.g. Matcha whisk'),
+                onChanged: (_) {
+                  if (_errorText != null) {
+                    setState(() => _errorText = null);
+                  }
+                },
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'Price',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 6),
+              TextField(
+                controller: _priceController,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                ],
+                style: Theme.of(context).textTheme.titleLarge,
+                decoration: _inputDecoration(
+                  hintText: '0',
+                  prefixText: '₱ ',
+                ),
+                onChanged: (_) {
+                  if (_errorText != null) {
+                    setState(() => _errorText = null);
+                  }
+                },
+              ),
+              if (_exceedsMoneyLeft) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: PoppyColors.softPink,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Row(
+                    children: [
+                      const PoppyMascotFrame(
+                        assetPath: 'assets/cat-empty-wallet.png',
+                        size: 54,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Heads up! This exceeds your Money left (${formatPeso(widget.store.moneyLeft)}).',
+                          style:
+                              Theme.of(context).textTheme.bodyMedium?.copyWith(
+                                    color: PoppyColors.ink,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(
-                      child: PoppyButton(
-                        label: 'Cancel',
-                        color: PoppyColors.white,
-                        textColor: PoppyColors.ink,
-                        onPressed: () => Navigator.of(context).pop(),
+              ],
+              const SizedBox(height: 14),
+              Text(
+                'Category',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 6),
+              DropdownButtonFormField<ItemCategory>(
+                initialValue: _category,
+                isExpanded: true,
+                borderRadius: BorderRadius.circular(18),
+                dropdownColor: PoppyColors.white,
+                icon: const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: PoppyColors.ink,
+                ),
+                decoration: _inputDecoration(hintText: 'Select category'),
+                items: ItemCategory.values.map((cat) {
+                  return DropdownMenuItem<ItemCategory>(
+                    value: cat,
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            color: cat.chipColor,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(cat.icon, size: 16, color: PoppyColors.ink),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          cat.label,
+                          style: Theme.of(context).textTheme.bodyLarge,
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() => _category = value);
+                  }
+                },
+              ),
+              const SizedBox(height: 14),
+              Text(
+                'When',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 6),
+              Row(
+                children: BuyTiming.values.map((timing) {
+                  final selected = _timing == timing;
+                  return Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        right: timing == BuyTiming.thisPayday ? 10 : 0,
+                      ),
+                      child: _TimingPill(
+                        label: timing.label,
+                        selected: selected,
+                        selectedColor: timing == BuyTiming.thisPayday
+                            ? PoppyColors.softYellow
+                            : PoppyColors.softPink,
+                        onTap: () => setState(() => _timing = timing),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: PoppyButton(
-                        label: 'Save',
-                        color: PoppyColors.yellow,
-                        textColor: PoppyColors.ink,
-                        onPressed: _save,
-                      ),
-                    ),
-                  ],
+                  );
+                }).toList(),
+              ),
+              if (_errorText != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _errorText!,
+                  style: const TextStyle(
+                    fontFamily: 'Fredoka',
+                    color: PoppyColors.red,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
-            ),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  Expanded(
+                    child: PoppyButton(
+                      label: 'Cancel',
+                      color: PoppyColors.inputBg,
+                      textColor: PoppyColors.ink,
+                      height: 48,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: PoppyButton(
+                      label: 'Save',
+                      color: PoppyColors.yellow,
+                      textColor: PoppyColors.ink,
+                      height: 48,
+                      onPressed: _save,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
@@ -350,7 +376,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
       ),
       filled: true,
       fillColor: PoppyColors.inputBg,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
         borderSide: BorderSide.none,
@@ -363,20 +389,18 @@ class _AddItemScreenState extends State<AddItemScreen> {
   }
 }
 
-class _SelectablePill extends StatelessWidget {
-  const _SelectablePill({
+class _TimingPill extends StatelessWidget {
+  const _TimingPill({
     required this.label,
     required this.selected,
     required this.selectedColor,
     required this.onTap,
-    this.icon,
   });
 
   final String label;
   final bool selected;
   final Color selectedColor;
   final VoidCallback onTap;
-  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -384,8 +408,8 @@ class _SelectablePill extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 140),
-        height: 46,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
+        height: 44,
+        alignment: Alignment.center,
         decoration: BoxDecoration(
           color: selected ? selectedColor : PoppyColors.inputBg,
           borderRadius: BorderRadius.circular(16),
@@ -393,26 +417,14 @@ class _SelectablePill extends StatelessWidget {
               ? Border.all(color: PoppyColors.ink, width: 1.5)
               : null,
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (icon != null) ...[
-              Icon(icon, size: 17, color: PoppyColors.ink),
-              const SizedBox(width: 4),
-            ],
-            Flexible(
-              child: Text(
-                label,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: 'Fredoka',
-                  fontSize: 14,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                  color: PoppyColors.ink,
-                ),
-              ),
-            ),
-          ],
+        child: Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'Fredoka',
+            fontSize: 14,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: PoppyColors.ink,
+          ),
         ),
       ),
     );

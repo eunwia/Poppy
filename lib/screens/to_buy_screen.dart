@@ -11,11 +11,7 @@ class ToBuyScreen extends StatelessWidget {
   final PoppyStore store;
 
   Future<void> _openAddItem(BuildContext context, {BuyItem? item}) async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => AddItemScreen(store: store, existingItem: item),
-      ),
-    );
+    await showAddItemDialog(context, store: store, existingItem: item);
   }
 
   Future<void> _handleToggle(BuildContext context, BuyItem item) async {
