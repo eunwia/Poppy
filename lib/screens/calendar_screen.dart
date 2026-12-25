@@ -148,6 +148,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   final isSelected = date.year == _selectedDate.year &&
                       date.month == _selectedDate.month &&
                       date.day == _selectedDate.day;
+                  // Playful per-day tilt (-0.14 to +0.14 rad) so icons feel lively.
+                  final tilt = ((dayNum * 7 % 5) - 2) * 0.07;
 
                   return Expanded(
                     child: GestureDetector(
@@ -157,11 +159,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           mood != null
-                              ? CatMoodIcon(mood: mood, size: 38)
+                              ? CatMoodIcon(
+                                  mood: mood,
+                                  size: 50,
+                                  tiltAngle: tilt,
+                                )
                               : Container(
-                                  width: 34,
-                                  height: 34,
-                                  margin: const EdgeInsets.all(2),
+                                  width: 44,
+                                  height: 44,
+                                  margin: const EdgeInsets.all(3),
                                   decoration: BoxDecoration(
                                     color: PoppyColors.white.withValues(
                                       alpha: 0.55,
@@ -169,11 +175,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                     shape: BoxShape.circle,
                                   ),
                                 ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 5),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 1.5,
+                              horizontal: 8,
+                              vertical: 2,
                             ),
                             decoration: BoxDecoration(
                               color: isSelected
@@ -185,7 +191,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               '$dayNum',
                               style: TextStyle(
                                 fontFamily: 'Fredoka',
-                                fontSize: 12,
+                                fontSize: 13,
                                 fontWeight: isSelected
                                     ? FontWeight.w700
                                     : FontWeight.w500,
@@ -199,26 +205,30 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   );
                 }),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
             ],
-            const SizedBox(height: 8),
+            const SizedBox(height: 10),
             PoppyCard(
               color: PoppyColors.white,
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(18),
               borderRadius: 24,
               child: IntrinsicHeight(
                 child: Row(
                   children: [
                     SizedBox(
-                      width: 78,
+                      width: 92,
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           selectedMood != null
-                              ? CatMoodIcon(mood: selectedMood, size: 54)
+                              ? CatMoodIcon(
+                                  mood: selectedMood,
+                                  size: 68,
+                                  tiltAngle: -0.07,
+                                )
                               : Container(
-                                  width: 50,
-                                  height: 50,
+                                  width: 58,
+                                  height: 58,
                                   decoration: const BoxDecoration(
                                     color: PoppyColors.inputBg,
                                     shape: BoxShape.circle,
@@ -226,7 +236,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   child: const Icon(
                                     Icons.pets_rounded,
                                     color: PoppyColors.mutedInk,
-                                    size: 24,
+                                    size: 26,
                                   ),
                                 ),
                           const SizedBox(height: 8),
@@ -299,7 +309,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      CatMoodIcon(mood: mood, size: 22),
+                                      CatMoodIcon(
+                                        mood: mood,
+                                        size: 26,
+                                        tiltAngle: mood.index.isEven
+                                            ? -0.08
+                                            : 0.08,
+                                      ),
                                       const SizedBox(width: 6),
                                       Text(
                                         mood.label,
@@ -337,20 +353,25 @@ class CatMoodIcon extends StatelessWidget {
   const CatMoodIcon({
     super.key,
     required this.mood,
-    this.size = 38,
+    this.size = 48,
+    this.tiltAngle = 0,
   });
 
   final DayMood mood;
   final double size;
+  final double tiltAngle;
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Image.asset(
-        mood.assetPath,
-        fit: BoxFit.contain,
+    return Transform.rotate(
+      angle: tiltAngle,
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Image.asset(
+          mood.assetPath,
+          fit: BoxFit.contain,
+        ),
       ),
     );
   }
