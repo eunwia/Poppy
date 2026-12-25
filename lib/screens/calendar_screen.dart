@@ -332,7 +332,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 }
 
-/// Cute custom-painted cat head icon for calendar day moods.
+/// Cat mood PNG icon for calendar days and mood selector pills.
 class CatMoodIcon extends StatelessWidget {
   const CatMoodIcon({
     super.key,
@@ -348,162 +348,10 @@ class CatMoodIcon extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: _CatMoodPainter(mood: mood),
+      child: Image.asset(
+        mood.assetPath,
+        fit: BoxFit.contain,
       ),
     );
   }
-}
-
-class _CatMoodPainter extends CustomPainter {
-  const _CatMoodPainter({required this.mood});
-
-  final DayMood mood;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-
-    final fillPaint = Paint()
-      ..color = mood.color
-      ..style = PaintingStyle.fill;
-
-    // Cat head + pointy ears path.
-    final path = Path()
-      // Left ear
-      ..moveTo(w * 0.16, h * 0.42)
-      ..lineTo(w * 0.18, h * 0.12)
-      ..quadraticBezierTo(w * 0.22, h * 0.08, w * 0.40, h * 0.24)
-      // Top of head
-      ..quadraticBezierTo(w * 0.50, h * 0.21, w * 0.60, h * 0.24)
-      // Right ear
-      ..quadraticBezierTo(w * 0.78, h * 0.08, w * 0.82, h * 0.12)
-      ..lineTo(w * 0.84, h * 0.42)
-      // Rounded cheeks & chin
-      ..cubicTo(w * 0.94, h * 0.58, w * 0.86, h * 0.90, w * 0.50, h * 0.90)
-      ..cubicTo(w * 0.14, h * 0.90, w * 0.06, h * 0.58, w * 0.16, h * 0.42)
-      ..close();
-
-    canvas.drawPath(path, fillPaint);
-
-    // Subtle inner ears
-    final innerEarPaint = Paint()
-      ..color = PoppyColors.white.withValues(alpha: 0.45)
-      ..style = PaintingStyle.fill;
-    final leftEar = Path()
-      ..moveTo(w * 0.21, h * 0.34)
-      ..lineTo(w * 0.22, h * 0.18)
-      ..lineTo(w * 0.34, h * 0.27)
-      ..close();
-    final rightEar = Path()
-      ..moveTo(w * 0.79, h * 0.34)
-      ..lineTo(w * 0.78, h * 0.18)
-      ..lineTo(w * 0.66, h * 0.27)
-      ..close();
-    canvas.drawPath(leftEar, innerEarPaint);
-    canvas.drawPath(rightEar, innerEarPaint);
-
-    final faceStroke = Paint()
-      ..color = PoppyColors.ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = (w * 0.065).clamp(1.2, 3.0)
-      ..strokeCap = StrokeCap.round;
-
-    final eyeFill = Paint()
-      ..color = PoppyColors.ink
-      ..style = PaintingStyle.fill;
-
-    // Eyes + mouth per mood.
-    switch (mood) {
-      case DayMood.workDay:
-        // Crisp dot eyes + small calm smile.
-        canvas.drawCircle(
-          Offset(w * 0.36, h * 0.52),
-          w * 0.055,
-          eyeFill,
-        );
-        canvas.drawCircle(
-          Offset(w * 0.64, h * 0.52),
-          w * 0.055,
-          eyeFill,
-        );
-        final mouth = Path()
-          ..moveTo(w * 0.42, h * 0.64)
-          ..quadraticBezierTo(w * 0.50, h * 0.71, w * 0.58, h * 0.64);
-        canvas.drawPath(mouth, faceStroke);
-
-      case DayMood.holiday:
-        // Happy arched eyes (^ ^) + open grin!
-        final leftEye = Path()
-          ..moveTo(w * 0.29, h * 0.53)
-          ..quadraticBezierTo(w * 0.36, h * 0.44, w * 0.43, h * 0.53);
-        final rightEye = Path()
-          ..moveTo(w * 0.57, h * 0.53)
-          ..quadraticBezierTo(w * 0.64, h * 0.44, w * 0.71, h * 0.53);
-        canvas.drawPath(leftEye, faceStroke);
-        canvas.drawPath(rightEye, faceStroke);
-        final grin = Path()
-          ..moveTo(w * 0.38, h * 0.62)
-          ..quadraticBezierTo(w * 0.50, h * 0.78, w * 0.62, h * 0.62)
-          ..close();
-        canvas.drawPath(grin, eyeFill);
-
-      case DayMood.restDay:
-        // Cozy closed eyes (- -) + tiny 'w' mouth.
-        canvas.drawLine(
-          Offset(w * 0.30, h * 0.52),
-          Offset(w * 0.41, h * 0.52),
-          faceStroke,
-        );
-        canvas.drawLine(
-          Offset(w * 0.59, h * 0.52),
-          Offset(w * 0.70, h * 0.52),
-          faceStroke,
-        );
-        final mouth = Path()
-          ..moveTo(w * 0.43, h * 0.64)
-          ..quadraticBezierTo(w * 0.50, h * 0.70, w * 0.57, h * 0.64);
-        canvas.drawPath(mouth, faceStroke);
-
-      case DayMood.payDay:
-        // Big bright eyes + cheerful 'w' cat smile!
-        canvas.drawCircle(
-          Offset(w * 0.36, h * 0.51),
-          w * 0.065,
-          eyeFill,
-        );
-        canvas.drawCircle(
-          Offset(w * 0.64, h * 0.51),
-          w * 0.065,
-          eyeFill,
-        );
-        final catSmile = Path()
-          ..moveTo(w * 0.39, h * 0.64)
-          ..quadraticBezierTo(w * 0.445, h * 0.71, w * 0.50, h * 0.64)
-          ..quadraticBezierTo(w * 0.555, h * 0.71, w * 0.61, h * 0.64);
-        canvas.drawPath(catSmile, faceStroke);
-
-      case DayMood.absent:
-        // Little X / droopy eyes + small flat/sad mouth.
-        canvas.drawCircle(
-          Offset(w * 0.36, h * 0.53),
-          w * 0.052,
-          eyeFill,
-        );
-        canvas.drawCircle(
-          Offset(w * 0.64, h * 0.53),
-          w * 0.052,
-          eyeFill,
-        );
-        final sadMouth = Path()
-          ..moveTo(w * 0.42, h * 0.69)
-          ..quadraticBezierTo(w * 0.50, h * 0.62, w * 0.58, h * 0.69);
-        canvas.drawPath(sadMouth, faceStroke);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _CatMoodPainter oldDelegate) =>
-      oldDelegate.mood != mood;
 }

@@ -69,6 +69,11 @@ flutter:
     - assets/cat-shopping-bag.png
     - assets/cat-sleeping.png
     - assets/cat-wave.png
+    - assets/calendar-icons/absent.png
+    - assets/calendar-icons/holiday.png
+    - assets/calendar-icons/payday.png
+    - assets/calendar-icons/restday.png
+    - assets/calendar-icons/workday.png
 
   fonts:
     - family: Fredoka

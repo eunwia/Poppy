@@ -56,15 +56,16 @@ enum TransactionType {
 }
 
 enum DayMood {
-  workDay('Work day', Color(0xFFA8D8FF)),
-  holiday('Holiday', Color(0xFFFF9EB5)),
-  restDay('Rest day', Color(0xFFB5EAD7)),
-  payDay('Pay day', Color(0xFFFFD55C)),
-  absent('Absent', Color(0xFFD6D2FA));
+  workDay('Work day', Color(0xFFA8D8FF), 'assets/calendar-icons/workday.png'),
+  holiday('Holiday', Color(0xFFFF9EB5), 'assets/calendar-icons/holiday.png'),
+  restDay('Rest day', Color(0xFFB5EAD7), 'assets/calendar-icons/restday.png'),
+  payDay('Pay day', Color(0xFFFFD55C), 'assets/calendar-icons/payday.png'),
+  absent('Absent', Color(0xFFD6D2FA), 'assets/calendar-icons/absent.png');
 
-  const DayMood(this.label, this.color);
+  const DayMood(this.label, this.color, this.assetPath);
   final String label;
   final Color color;
+  final String assetPath;
 
   static DayMood fromName(String? value) {
     return DayMood.values.firstWhere(
