@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import '../models/poppy_models.dart';
 import '../state/poppy_store.dart';
@@ -271,6 +272,7 @@ class _DayMoodDialog extends StatefulWidget {
 class _DayMoodDialogState extends State<_DayMoodDialog> {
   DayMood? _selectedMood;
   late final TextEditingController _noteController;
+  late final TextEditingController _paycheckController;
 
   @override
   void initState() {
@@ -279,19 +281,33 @@ class _DayMoodDialogState extends State<_DayMoodDialog> {
     _noteController = TextEditingController(
       text: widget.store.noteForDate(widget.date),
     );
+    final existingAmount = widget.store.paydayAmountForDate(widget.date);
+    _paycheckController = TextEditingController(
+      text: existingAmount == null
+          ? ''
+          : ((existingAmount - existingAmount.truncateToDouble()).abs() < 0.005
+              ? existingAmount.toStringAsFixed(0)
+              : existingAmount.toStringAsFixed(2)),
+    );
   }
 
   @override
   void dispose() {
     _noteController.dispose();
+    _paycheckController.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
+    final rawAmount = _paycheckController.text.trim().replaceAll(',', '');
+    final parsedAmount =
+        _selectedMood == DayMood.payDay ? double.tryParse(rawAmount) : null;
+
     await widget.store.setDayMood(
       widget.date,
       _selectedMood,
       note: _noteController.text,
+      paycheckAmount: parsedAmount,
     );
     if (mounted) Navigator.of(context).pop();
   }
@@ -394,7 +410,11 @@ class _DayMoodDialogState extends State<_DayMoodDialog> {
                 maxLines: 2,
                 style: Theme.of(context).textTheme.bodyLarge,
                 decoration: InputDecoration(
-                  hintText: 'Note',
+                  hintText: 'Note (optional)',
+                  hintStyle: TextStyle(
+                    fontFamily: 'Fredoka',
+                    color: PoppyColors.mutedInk.withValues(alpha: 0.65),
+                  ),
                   filled: true,
                   fillColor: PoppyColors.inputBg,
                   contentPadding: const EdgeInsets.symmetric(
@@ -414,6 +434,45 @@ class _DayMoodDialogState extends State<_DayMoodDialog> {
                   ),
                 ),
               ),
+              if (_selectedMood == DayMood.payDay) ...[
+                const SizedBox(height: 10),
+                TextField(
+                  controller: _paycheckController,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  inputFormatters: [
+                    FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+                  ],
+                  style: Theme.of(context).textTheme.titleMedium,
+                  decoration: InputDecoration(
+                    prefixText: '₱ ',
+                    prefixStyle: Theme.of(context).textTheme.titleMedium,
+                    hintText: 'Paycheck amount (optional)',
+                    hintStyle: TextStyle(
+                      fontFamily: 'Fredoka',
+                      fontWeight: FontWeight.w400,
+                      color: PoppyColors.mutedInk.withValues(alpha: 0.65),
+                    ),
+                    filled: true,
+                    fillColor: PoppyColors.softYellow.withValues(alpha: 0.55),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(
+                        color: PoppyColors.ink,
+                        width: 1.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 16),
               Row(
                 children: [

@@ -10,6 +10,7 @@ class PoppyStore extends ChangeNotifier {
   static const _transactionsKey = 'poppy_transactions_v1';
   static const _dayMoodsKey = 'poppy_day_moods_v1';
   static const _dayNotesKey = 'poppy_day_notes_v1';
+  static const _dayPaydayTxKey = 'poppy_day_payday_tx_v1';
 
   SharedPreferences? _prefs;
   bool _loaded = false;
@@ -19,6 +20,7 @@ class PoppyStore extends ChangeNotifier {
   final List<MoneyTransaction> _transactions = [];
   final Map<String, DayMood> _dayMoods = {};
   final Map<String, String> _dayNotes = {};
+  final Map<String, String> _dayPaydayTxIds = {};
 
   bool get isLoaded => _loaded;
   List<BuyItem> get items => List.unmodifiable(_items);
@@ -34,6 +36,14 @@ class PoppyStore extends ChangeNotifier {
 
   DayMood? moodForDate(DateTime date) => _dayMoods[dateKey(date)];
   String noteForDate(DateTime date) => _dayNotes[dateKey(date)] ?? '';
+
+  double? paydayAmountForDate(DateTime date) {
+    final txId = _dayPaydayTxIds[dateKey(date)];
+    if (txId == null) return null;
+    final idx = _transactions.indexWhere((t) => t.id == txId);
+    if (idx == -1) return null;
+    return _transactions[idx].amount;
+  }
 
   double get totalPay => _transactions
       .where((t) => t.type == TransactionType.payday)
@@ -101,6 +111,16 @@ class PoppyStore extends ChangeNotifier {
         );
     }
 
+    final rawPaydayTx = _prefs!.getString(_dayPaydayTxKey);
+    if (rawPaydayTx != null && rawPaydayTx.isNotEmpty) {
+      final decoded = jsonDecode(rawPaydayTx) as Map<String, dynamic>;
+      _dayPaydayTxIds
+        ..clear()
+        ..addAll(
+          decoded.map((k, v) => MapEntry(k, v as String? ?? '')),
+        );
+    }
+
     _loaded = true;
     notifyListeners();
   }
@@ -122,6 +142,10 @@ class PoppyStore extends ChangeNotifier {
     await _prefs!.setString(
       _dayNotesKey,
       jsonEncode(_dayNotes),
+    );
+    await _prefs!.setString(
+      _dayPaydayTxKey,
+      jsonEncode(_dayPaydayTxIds),
     );
   }
 
@@ -285,11 +309,22 @@ class PoppyStore extends ChangeNotifier {
     await _persist();
   }
 
-  Future<void> setDayMood(DateTime date, DayMood? mood, {String? note}) async {
+  Future<void> setDayMood(
+    DateTime date,
+    DayMood? mood, {
+    String? note,
+    double? paycheckAmount,
+  }) async {
     final key = dateKey(date);
+    final existingTxId = _dayPaydayTxIds[key];
+
     if (mood == null) {
       _dayMoods.remove(key);
       _dayNotes.remove(key);
+      if (existingTxId != null) {
+        _transactions.removeWhere((t) => t.id == existingTxId);
+        _dayPaydayTxIds.remove(key);
+      }
     } else {
       _dayMoods[key] = mood;
       final trimmed = note?.trim() ?? '';
@@ -297,6 +332,46 @@ class PoppyStore extends ChangeNotifier {
         _dayNotes.remove(key);
       } else {
         _dayNotes[key] = trimmed;
+      }
+
+      if (mood == DayMood.payDay &&
+          paycheckAmount != null &&
+          paycheckAmount > 0) {
+        final txNote = trimmed.isNotEmpty ? trimmed : 'Pay day';
+        if (existingTxId != null) {
+          final idx = _transactions.indexWhere((t) => t.id == existingTxId);
+          if (idx != -1) {
+            _transactions[idx] = _transactions[idx].copyWith(
+              amount: paycheckAmount,
+              note: txNote,
+              date: date,
+            );
+          } else {
+            final tx = MoneyTransaction(
+              id: _nextId('tx'),
+              type: TransactionType.payday,
+              amount: paycheckAmount,
+              date: date,
+              note: txNote,
+            );
+            _transactions.insert(0, tx);
+            _dayPaydayTxIds[key] = tx.id;
+          }
+        } else {
+          final tx = MoneyTransaction(
+            id: _nextId('tx'),
+            type: TransactionType.payday,
+            amount: paycheckAmount,
+            date: date,
+            note: txNote,
+          );
+          _transactions.insert(0, tx);
+          _dayPaydayTxIds[key] = tx.id;
+        }
+        _transactions.sort((a, b) => b.date.compareTo(a.date));
+      } else if (existingTxId != null) {
+        _transactions.removeWhere((t) => t.id == existingTxId);
+        _dayPaydayTxIds.remove(key);
       }
     }
     notifyListeners();
