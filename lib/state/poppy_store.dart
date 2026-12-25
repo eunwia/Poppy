@@ -8,6 +8,7 @@ class PoppyStore extends ChangeNotifier {
 
   static const _itemsKey = 'poppy_buy_items_v1';
   static const _transactionsKey = 'poppy_transactions_v1';
+  static const _dayMoodsKey = 'poppy_day_moods_v1';
 
   SharedPreferences? _prefs;
   bool _loaded = false;
@@ -15,10 +16,21 @@ class PoppyStore extends ChangeNotifier {
 
   final List<BuyItem> _items = [];
   final List<MoneyTransaction> _transactions = [];
+  final Map<String, DayMood> _dayMoods = {};
 
   bool get isLoaded => _loaded;
   List<BuyItem> get items => List.unmodifiable(_items);
   List<MoneyTransaction> get transactions => List.unmodifiable(_transactions);
+  Map<String, DayMood> get dayMoods => Map.unmodifiable(_dayMoods);
+
+  static String dateKey(DateTime date) {
+    final y = date.year.toString().padLeft(4, '0');
+    final m = date.month.toString().padLeft(2, '0');
+    final d = date.day.toString().padLeft(2, '0');
+    return '$y-$m-$d';
+  }
+
+  DayMood? moodForDate(DateTime date) => _dayMoods[dateKey(date)];
 
   double get totalPay => _transactions
       .where((t) => t.type == TransactionType.payday)
@@ -66,6 +78,16 @@ class PoppyStore extends ChangeNotifier {
         );
     }
 
+    final rawMoods = _prefs!.getString(_dayMoodsKey);
+    if (rawMoods != null && rawMoods.isNotEmpty) {
+      final decoded = jsonDecode(rawMoods) as Map<String, dynamic>;
+      _dayMoods
+        ..clear()
+        ..addAll(
+          decoded.map((k, v) => MapEntry(k, DayMood.fromName(v as String?))),
+        );
+    }
+
     _loaded = true;
     notifyListeners();
   }
@@ -79,6 +101,10 @@ class PoppyStore extends ChangeNotifier {
     await _prefs!.setString(
       _transactionsKey,
       jsonEncode(_transactions.map((e) => e.toJson()).toList()),
+    );
+    await _prefs!.setString(
+      _dayMoodsKey,
+      jsonEncode(_dayMoods.map((k, v) => MapEntry(k, v.name))),
     );
   }
 
@@ -238,6 +264,17 @@ class PoppyStore extends ChangeNotifier {
       }
     }
 
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> setDayMood(DateTime date, DayMood? mood) async {
+    final key = dateKey(date);
+    if (mood == null) {
+      _dayMoods.remove(key);
+    } else {
+      _dayMoods[key] = mood;
+    }
     notifyListeners();
     await _persist();
   }

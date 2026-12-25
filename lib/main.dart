@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'screens/calendar_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/money_screen.dart';
 import 'screens/splash_screen.dart';
@@ -75,6 +76,7 @@ class _PoppyHomeShellState extends State<PoppyHomeShell> {
               children: [
                 ToBuyScreen(store: widget.store),
                 MoneyScreen(store: widget.store),
+                CalendarScreen(store: widget.store),
                 HistoryScreen(store: widget.store),
               ],
             ),
@@ -103,6 +105,7 @@ class _FinchBottomBar extends StatelessWidget {
     const items = [
       (label: 'Buy', icon: Icons.favorite_rounded),
       (label: 'Money', icon: Icons.account_balance_wallet_rounded),
+      (label: 'Calendar', icon: Icons.calendar_month_rounded),
       (label: 'History', icon: Icons.receipt_long_rounded),
     ];
 

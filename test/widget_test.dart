@@ -70,6 +70,11 @@ void main() {
     expect(find.text('Log it'), findsOneWidget);
     expect(find.text('Free to use'), findsOneWidget);
 
+    await tester.tap(find.text('Calendar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Work day'), findsOneWidget);
+    expect(find.text('Holiday'), findsOneWidget);
+
     await tester.tap(find.text('History'));
     await tester.pumpAndSettle();
     expect(find.text('No transactions yet'), findsOneWidget);

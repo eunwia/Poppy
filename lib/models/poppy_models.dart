@@ -55,6 +55,24 @@ enum TransactionType {
   }
 }
 
+enum DayMood {
+  workDay('Work day', Color(0xFFA8D8FF)),
+  holiday('Holiday', Color(0xFFFF9EB5)),
+  restDay('Rest day', Color(0xFFB5EAD7)),
+  payDay('Pay day', Color(0xFFFFD55C));
+
+  const DayMood(this.label, this.color);
+  final String label;
+  final Color color;
+
+  static DayMood fromName(String? value) {
+    return DayMood.values.firstWhere(
+      (e) => e.name == value,
+      orElse: () => DayMood.workDay,
+    );
+  }
+}
+
 class BuyItem {
   const BuyItem({
     required this.id,
