@@ -182,15 +182,14 @@ class PoppyButton extends StatelessWidget {
   }
 }
 
-/// Displays a mascot PNG inside a clean white rounded circle or card so any
-/// white PNG background blends naturally without stretching or cropping.
+/// Displays a mascot PNG cleanly without stretching, cropping, or a surrounding frame.
 class PoppyMascotFrame extends StatelessWidget {
   const PoppyMascotFrame({
     super.key,
     required this.assetPath,
-    this.size = 96,
+    this.size = 110,
     this.isCircle = true,
-    this.padding = 8,
+    this.padding = 0,
     this.ringColor,
   });
 
@@ -202,25 +201,9 @@ class PoppyMascotFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: size,
       height: size,
-      padding: EdgeInsets.all(padding),
-      decoration: BoxDecoration(
-        color: PoppyColors.white,
-        shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
-        borderRadius: isCircle ? null : BorderRadius.circular(24),
-        border: ringColor != null
-            ? Border.all(color: ringColor!, width: 3)
-            : null,
-        boxShadow: [
-          BoxShadow(
-            color: PoppyColors.ink.withValues(alpha: 0.10),
-            offset: const Offset(0, 4),
-            blurRadius: 12,
-          ),
-        ],
-      ),
       child: Image.asset(
         assetPath,
         fit: BoxFit.contain,
@@ -291,10 +274,7 @@ Future<void> showPoppyPopup(
             children: [
               PoppyMascotFrame(
                 assetPath: assetPath,
-                size: 108,
-                isCircle: true,
-                padding: 10,
-                ringColor: PoppyColors.skyTop,
+                size: 150,
               ),
               const SizedBox(height: 16),
               Text(

@@ -49,10 +49,7 @@ class ToBuyScreen extends StatelessWidget {
               children: [
                 const PoppyMascotFrame(
                   assetPath: 'assets/cat-wave.png',
-                  size: 58,
-                  isCircle: true,
-                  padding: 5,
-                  ringColor: PoppyColors.yellow,
+                  size: 84,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -127,21 +124,22 @@ class ToBuyScreen extends StatelessWidget {
           Expanded(
             child: items.isEmpty
                 ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 28),
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 28,
+                        vertical: 12,
+                      ),
                       child: PoppyCard(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 24,
-                          vertical: 26,
+                          vertical: 20,
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const PoppyMascotFrame(
                               assetPath: 'assets/cat-empty.png',
-                              size: 128,
-                              isCircle: false,
-                              padding: 10,
+                              size: 170,
                             ),
                             const SizedBox(height: 14),
                             Text(

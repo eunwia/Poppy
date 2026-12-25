@@ -121,10 +121,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
                   children: [
                     const PoppyMascotFrame(
                       assetPath: 'assets/cat-shopping-bag.png',
-                      size: 62,
-                      isCircle: true,
-                      padding: 6,
-                      ringColor: PoppyColors.white,
+                      size: 84,
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -224,9 +221,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
                             children: [
                               const PoppyMascotFrame(
                                 assetPath: 'assets/cat-empty-wallet.png',
-                                size: 48,
-                                isCircle: true,
-                                padding: 4,
+                                size: 68,
                               ),
                               const SizedBox(width: 12),
                               Expanded(

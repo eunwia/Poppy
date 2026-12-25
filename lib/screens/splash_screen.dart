@@ -45,10 +45,7 @@ class _SplashScreenState extends State<SplashScreen> {
               children: [
                 const PoppyMascotFrame(
                   assetPath: 'assets/cat-wave.png',
-                  size: 156,
-                  isCircle: true,
-                  padding: 14,
-                  ringColor: PoppyColors.yellow,
+                  size: 210,
                 ),
                 const SizedBox(height: 22),
                 Container(

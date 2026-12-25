@@ -251,9 +251,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
                         children: [
                           const PoppyMascotFrame(
                             assetPath: 'assets/cat-empty-wallet.png',
-                            size: 48,
-                            isCircle: true,
-                            padding: 4,
+                            size: 68,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
