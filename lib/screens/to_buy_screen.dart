@@ -4,6 +4,7 @@ import '../state/poppy_store.dart';
 import '../theme/poppy_theme.dart';
 import '../widgets/poppy_widgets.dart';
 import 'add_item_screen.dart';
+import 'item_history_screen.dart';
 
 class ToBuyScreen extends StatelessWidget {
   const ToBuyScreen({super.key, required this.store});
@@ -15,11 +16,10 @@ class ToBuyScreen extends StatelessWidget {
   }
 
   Future<void> _openItemHistory(BuildContext context) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => _ItemHistorySheet(store: store),
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ItemHistoryScreen(store: store),
+      ),
     );
   }
 
@@ -339,141 +339,6 @@ class ToBuyScreen extends StatelessWidget {
                     ],
                   ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ItemHistorySheet extends StatelessWidget {
-  const _ItemHistorySheet({required this.store});
-
-  final PoppyStore store;
-
-  @override
-  Widget build(BuildContext context) {
-    final archived = store.archivedItems;
-
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.78,
-      ),
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
-      decoration: const BoxDecoration(
-        color: PoppyColors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.inventory_2_rounded,
-                color: PoppyColors.ink,
-                size: 22,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  'Item history',
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-              ),
-              IconButton(
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.close_rounded, color: PoppyColors.ink),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          if (archived.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const PoppyMascotFrame(
-                    assetPath: 'assets/cat-empty.png',
-                    size: 130,
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    'No archived items yet',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ],
-              ),
-            )
-          else
-            Flexible(
-              child: ListView.separated(
-                shrinkWrap: true,
-                itemCount: archived.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 10),
-                itemBuilder: (context, index) {
-                  final item = archived[index];
-                  final loggedAt = item.archivedAt ?? item.createdAt;
-                  return Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      color: PoppyColors.inputBg,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 38,
-                          height: 38,
-                          decoration: BoxDecoration(
-                            color: item.category.chipColor,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Icon(
-                            item.category.icon,
-                            size: 20,
-                            color: PoppyColors.ink,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                item.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.titleMedium,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${item.category.label} · ${formatDateTime(loggedAt)}',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
-                                    ?.copyWith(fontSize: 12),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          formatPeso(item.price),
-                          style:
-                              Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
         ],
       ),
     );

@@ -109,6 +109,7 @@ class BuyItem {
     String? linkedTransactionId,
     bool clearLinkedTransactionId = false,
     DateTime? archivedAt,
+    bool clearArchivedAt = false,
   }) {
     return BuyItem(
       id: id ?? this.id,
@@ -121,7 +122,7 @@ class BuyItem {
       linkedTransactionId: clearLinkedTransactionId
           ? null
           : (linkedTransactionId ?? this.linkedTransactionId),
-      archivedAt: archivedAt ?? this.archivedAt,
+      archivedAt: clearArchivedAt ? null : (archivedAt ?? this.archivedAt),
     );
   }
 

@@ -242,6 +242,23 @@ class PoppyStore extends ChangeNotifier {
     return bought.length;
   }
 
+  /// Restores an archived item back into the active To Buy list.
+  Future<void> unarchiveItem(String id) async {
+    final index = _archivedItems.indexWhere((e) => e.id == id);
+    if (index == -1) return;
+    final item = _archivedItems.removeAt(index);
+    _items.insert(0, item.copyWith(clearArchivedAt: true));
+    notifyListeners();
+    await _persist();
+  }
+
+  /// Permanently removes an item from Item History.
+  Future<void> deleteArchivedItem(String id) async {
+    _archivedItems.removeWhere((e) => e.id == id);
+    notifyListeners();
+    await _persist();
+  }
+
   /// Toggles an item's checked state.
   /// Returns `true` if the item was checked off, `false` if unchecked.
   Future<bool> toggleItemChecked(String id) async {
