@@ -304,6 +304,53 @@ class _AddItemDialogState extends State<AddItemDialog> {
                   }
                 },
               ),
+              if (_category == ItemCategory.onlineShopping) ...[
+                const SizedBox(height: 14),
+                Text(
+                  'Platform',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 6),
+                DropdownButtonFormField<OnlinePlatform>(
+                  initialValue: _platform,
+                  isExpanded: true,
+                  borderRadius: BorderRadius.circular(18),
+                  dropdownColor: PoppyColors.white,
+                  icon: const Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    color: PoppyColors.ink,
+                  ),
+                  decoration: _inputDecoration(hintText: 'Select platform'),
+                  items: OnlinePlatform.values.map((p) {
+                    return DropdownMenuItem<OnlinePlatform>(
+                      value: p,
+                      child: Row(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(6),
+                            child: Image.asset(
+                              p.assetPath,
+                              width: 24,
+                              height: 24,
+                              fit: BoxFit.contain,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            p.label,
+                            style: Theme.of(context).textTheme.bodyLarge,
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _platform = value);
+                    }
+                  },
+                ),
+              ],
               const SizedBox(height: 14),
               Text(
                 'When',
@@ -330,39 +377,6 @@ class _AddItemDialogState extends State<AddItemDialog> {
                   );
                 }).toList(),
               ),
-              if (_category == ItemCategory.onlineShopping) ...[
-                const SizedBox(height: 14),
-                Text(
-                  'Platform',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 6),
-                DropdownButtonFormField<OnlinePlatform>(
-                  initialValue: _platform,
-                  isExpanded: true,
-                  borderRadius: BorderRadius.circular(18),
-                  dropdownColor: PoppyColors.white,
-                  icon: const Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    color: PoppyColors.ink,
-                  ),
-                  decoration: _inputDecoration(hintText: 'Select platform'),
-                  items: OnlinePlatform.values.map((p) {
-                    return DropdownMenuItem<OnlinePlatform>(
-                      value: p,
-                      child: Text(
-                        p.label,
-                        style: Theme.of(context).textTheme.bodyLarge,
-                      ),
-                    );
-                  }).toList(),
-                  onChanged: (value) {
-                    if (value != null) {
-                      setState(() => _platform = value);
-                    }
-                  },
-                ),
-              ],
               if (_errorText != null) ...[
                 const SizedBox(height: 12),
                 Text(

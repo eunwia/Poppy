@@ -31,12 +31,13 @@ enum ItemCategory {
 }
 
 enum OnlinePlatform {
-  shopee('Shopee'),
-  tiktok('TikTok'),
-  pinduoduo('Pinduoduo');
+  shopee('Shopee', 'assets/platform-icons/shopee.png'),
+  tiktok('TikTok', 'assets/platform-icons/tiktok.png'),
+  pinduoduo('Pinduoduo', 'assets/platform-icons/pinduoduo.png');
 
-  const OnlinePlatform(this.label);
+  const OnlinePlatform(this.label, this.assetPath);
   final String label;
+  final String assetPath;
 
   static OnlinePlatform? fromName(String? value) {
     if (value == null) return null;

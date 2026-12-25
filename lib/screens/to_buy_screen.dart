@@ -537,11 +537,20 @@ class _FinchBuyItemRow extends StatelessWidget {
                   color: item.category.chipColor,
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: Icon(
-                  item.category.icon,
-                  size: 20,
-                  color: PoppyColors.ink,
-                ),
+                child: item.category == ItemCategory.onlineShopping &&
+                        item.platform != null
+                    ? Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: Image.asset(
+                          item.platform!.assetPath,
+                          fit: BoxFit.contain,
+                        ),
+                      )
+                    : Icon(
+                        item.category.icon,
+                        size: 20,
+                        color: PoppyColors.ink,
+                      ),
               ),
             ),
           ),

@@ -74,6 +74,9 @@ flutter:
     - assets/calendar-icons/payday.png
     - assets/calendar-icons/restday.png
     - assets/calendar-icons/workday.png
+    - assets/platform-icons/pinduoduo.png
+    - assets/platform-icons/shopee.png
+    - assets/platform-icons/tiktok.png
     - assets/pawket-logo.png
 
   fonts:
