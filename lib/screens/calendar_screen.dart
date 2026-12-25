@@ -32,20 +32,28 @@ class _CalendarScreenState extends State<CalendarScreen> {
     });
   }
 
+  Future<void> _openDayMoodDialog(DateTime date) async {
+    setState(() => _selectedDate = date);
+    await showDialog<void>(
+      context: context,
+      builder: (_) => _DayMoodDialog(
+        store: widget.store,
+        date: date,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final year = _visibleMonth.year;
     final month = _visibleMonth.month;
     final firstDay = DateTime(year, month, 1);
     final daysInMonth = DateTime(year, month + 1, 0).day;
-    // Sun = 0, Mon = 1, ..., Sat = 6
     final leadingBlanks = firstDay.weekday % 7;
     final totalCells = leadingBlanks + daysInMonth;
     final rowCount = (totalCells / 7).ceil();
 
-    final selectedMood = widget.store.moodForDate(_selectedDate);
     const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const shortWeekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const fullMonths = [
       'January',
       'February',
@@ -140,7 +148,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   final cellIndex = r * 7 + c;
                   final dayNum = cellIndex - leadingBlanks + 1;
                   if (dayNum < 1 || dayNum > daysInMonth) {
-                    return const Expanded(child: SizedBox(height: 62));
+                    return const Expanded(child: SizedBox(height: 70));
                   }
 
                   final date = DateTime(year, month, dayNum);
@@ -148,12 +156,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   final isSelected = date.year == _selectedDate.year &&
                       date.month == _selectedDate.month &&
                       date.day == _selectedDate.day;
-                  // Playful per-day tilt (-0.14 to +0.14 rad) so icons feel lively.
                   final tilt = ((dayNum * 7 % 5) - 2) * 0.07;
 
                   return Expanded(
                     child: GestureDetector(
-                      onTap: () => setState(() => _selectedDate = date),
+                      onTap: () => _openDayMoodDialog(date),
                       behavior: HitTestBehavior.opaque,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
@@ -207,141 +214,232 @@ class _CalendarScreenState extends State<CalendarScreen> {
               ),
               const SizedBox(height: 12),
             ],
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
+            // Compact legend container at the bottom.
             PoppyCard(
               color: PoppyColors.white,
-              padding: const EdgeInsets.all(18),
-              borderRadius: 24,
-              child: IntrinsicHeight(
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 92,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          selectedMood != null
-                              ? CatMoodIcon(
-                                  mood: selectedMood,
-                                  size: 68,
-                                  tiltAngle: -0.07,
-                                )
-                              : Container(
-                                  width: 58,
-                                  height: 58,
-                                  decoration: const BoxDecoration(
-                                    color: PoppyColors.inputBg,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(
-                                    Icons.pets_rounded,
-                                    color: PoppyColors.mutedInk,
-                                    size: 26,
-                                  ),
-                                ),
-                          const SizedBox(height: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: PoppyColors.inputBg,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Text(
-                              '${_selectedDate.day} ${shortWeekdays[_selectedDate.weekday - 1]}',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(
-                                    color: PoppyColors.ink,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                            ),
-                          ),
-                        ],
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              borderRadius: 18,
+              child: Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 12,
+                runSpacing: 6,
+                children: DayMood.values.map((mood) {
+                  return Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CatMoodIcon(
+                        mood: mood,
+                        size: 20,
+                        tiltAngle: mood.index.isEven ? -0.07 : 0.07,
                       ),
-                    ),
-                    VerticalDivider(
-                      width: 22,
-                      thickness: 1.2,
-                      color: PoppyColors.ink.withValues(alpha: 0.10),
-                    ),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            selectedMood?.label ?? 'Pick day mood',
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: 10),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: DayMood.values.map((mood) {
-                              final active = selectedMood == mood;
-                              return GestureDetector(
-                                onTap: () => widget.store.setDayMood(
-                                  _selectedDate,
-                                  active ? null : mood,
-                                ),
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 140),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 10,
-                                    vertical: 6,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: active
-                                        ? mood.color
-                                        : PoppyColors.inputBg,
-                                    borderRadius: BorderRadius.circular(999),
-                                    border: active
-                                        ? Border.all(
-                                            color: PoppyColors.ink,
-                                            width: 1.5,
-                                          )
-                                        : null,
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      CatMoodIcon(
-                                        mood: mood,
-                                        size: 26,
-                                        tiltAngle: mood.index.isEven
-                                            ? -0.08
-                                            : 0.08,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        mood.label,
-                                        style: TextStyle(
-                                          fontFamily: 'Fredoka',
-                                          fontSize: 13,
-                                          fontWeight: active
-                                              ? FontWeight.w700
-                                              : FontWeight.w500,
-                                          color: PoppyColors.ink,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ],
+                      const SizedBox(width: 4),
+                      Text(
+                        mood.label,
+                        style: const TextStyle(
+                          fontFamily: 'Fredoka',
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: PoppyColors.ink,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
+                    ],
+                  );
+                }).toList(),
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DayMoodDialog extends StatefulWidget {
+  const _DayMoodDialog({
+    required this.store,
+    required this.date,
+  });
+
+  final PoppyStore store;
+  final DateTime date;
+
+  @override
+  State<_DayMoodDialog> createState() => _DayMoodDialogState();
+}
+
+class _DayMoodDialogState extends State<_DayMoodDialog> {
+  DayMood? _selectedMood;
+  late final TextEditingController _noteController;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedMood = widget.store.moodForDate(widget.date);
+    _noteController = TextEditingController(
+      text: widget.store.noteForDate(widget.date),
+    );
+  }
+
+  @override
+  void dispose() {
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    await widget.store.setDayMood(
+      widget.date,
+      _selectedMood,
+      note: _noteController.text,
+    );
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  Future<void> _clear() async {
+    await widget.store.setDayMood(widget.date, null);
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hasExisting = widget.store.moodForDate(widget.date) != null;
+
+    return Dialog(
+      backgroundColor: PoppyColors.white,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(26),
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 400,
+          maxHeight: MediaQuery.of(context).size.height * 0.8,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      formatShortDate(widget.date),
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                  ),
+                  if (hasExisting)
+                    IconButton(
+                      onPressed: _clear,
+                      tooltip: 'Clear',
+                      icon: const Icon(
+                        Icons.delete_outline_rounded,
+                        color: PoppyColors.red,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: DayMood.values.map((mood) {
+                  final active = _selectedMood == mood;
+                  return GestureDetector(
+                    onTap: () => setState(() => _selectedMood = mood),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 140),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: active ? mood.color : PoppyColors.inputBg,
+                        borderRadius: BorderRadius.circular(16),
+                        border: active
+                            ? Border.all(color: PoppyColors.ink, width: 1.5)
+                            : null,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CatMoodIcon(
+                            mood: mood,
+                            size: 28,
+                            tiltAngle: mood.index.isEven ? -0.07 : 0.07,
+                          ),
+                          const SizedBox(width: 6),
+                          Text(
+                            mood.label,
+                            style: TextStyle(
+                              fontFamily: 'Fredoka',
+                              fontSize: 14,
+                              fontWeight:
+                                  active ? FontWeight.w700 : FontWeight.w500,
+                              color: PoppyColors.ink,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _noteController,
+                textCapitalization: TextCapitalization.sentences,
+                maxLines: 2,
+                style: Theme.of(context).textTheme.bodyLarge,
+                decoration: InputDecoration(
+                  hintText: 'Note',
+                  filled: true,
+                  fillColor: PoppyColors.inputBg,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide.none,
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: const BorderSide(
+                      color: PoppyColors.navBlue,
+                      width: 1.6,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: PoppyButton(
+                      label: 'Cancel',
+                      color: PoppyColors.inputBg,
+                      textColor: PoppyColors.ink,
+                      height: 46,
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: PoppyButton(
+                      label: 'Save',
+                      color: PoppyColors.yellow,
+                      textColor: PoppyColors.ink,
+                      height: 46,
+                      onPressed: _selectedMood == null ? null : _save,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -9,6 +9,7 @@ class PoppyStore extends ChangeNotifier {
   static const _itemsKey = 'poppy_buy_items_v1';
   static const _transactionsKey = 'poppy_transactions_v1';
   static const _dayMoodsKey = 'poppy_day_moods_v1';
+  static const _dayNotesKey = 'poppy_day_notes_v1';
 
   SharedPreferences? _prefs;
   bool _loaded = false;
@@ -17,6 +18,7 @@ class PoppyStore extends ChangeNotifier {
   final List<BuyItem> _items = [];
   final List<MoneyTransaction> _transactions = [];
   final Map<String, DayMood> _dayMoods = {};
+  final Map<String, String> _dayNotes = {};
 
   bool get isLoaded => _loaded;
   List<BuyItem> get items => List.unmodifiable(_items);
@@ -31,6 +33,7 @@ class PoppyStore extends ChangeNotifier {
   }
 
   DayMood? moodForDate(DateTime date) => _dayMoods[dateKey(date)];
+  String noteForDate(DateTime date) => _dayNotes[dateKey(date)] ?? '';
 
   double get totalPay => _transactions
       .where((t) => t.type == TransactionType.payday)
@@ -88,6 +91,16 @@ class PoppyStore extends ChangeNotifier {
         );
     }
 
+    final rawNotes = _prefs!.getString(_dayNotesKey);
+    if (rawNotes != null && rawNotes.isNotEmpty) {
+      final decoded = jsonDecode(rawNotes) as Map<String, dynamic>;
+      _dayNotes
+        ..clear()
+        ..addAll(
+          decoded.map((k, v) => MapEntry(k, v as String? ?? '')),
+        );
+    }
+
     _loaded = true;
     notifyListeners();
   }
@@ -105,6 +118,10 @@ class PoppyStore extends ChangeNotifier {
     await _prefs!.setString(
       _dayMoodsKey,
       jsonEncode(_dayMoods.map((k, v) => MapEntry(k, v.name))),
+    );
+    await _prefs!.setString(
+      _dayNotesKey,
+      jsonEncode(_dayNotes),
     );
   }
 
@@ -268,12 +285,19 @@ class PoppyStore extends ChangeNotifier {
     await _persist();
   }
 
-  Future<void> setDayMood(DateTime date, DayMood? mood) async {
+  Future<void> setDayMood(DateTime date, DayMood? mood, {String? note}) async {
     final key = dateKey(date);
     if (mood == null) {
       _dayMoods.remove(key);
+      _dayNotes.remove(key);
     } else {
       _dayMoods[key] = mood;
+      final trimmed = note?.trim() ?? '';
+      if (trimmed.isEmpty) {
+        _dayNotes.remove(key);
+      } else {
+        _dayNotes[key] = trimmed;
+      }
     }
     notifyListeners();
     await _persist();
