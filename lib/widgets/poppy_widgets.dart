@@ -1,68 +1,40 @@
 import 'package:material_ui/material_ui.dart';
 import '../theme/poppy_theme.dart';
 
-/// White background painted with small red polka dots.
-class PolkaDotBackground extends StatelessWidget {
-  const PolkaDotBackground({super.key, required this.child});
+/// Soft pastel sky-blue gradient background inspired by cozy quest apps.
+class PoppySkyBackground extends StatelessWidget {
+  const PoppySkyBackground({super.key, required this.child});
 
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        const Positioned.fill(
-          child: ColoredBox(color: PoppyColors.white),
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            PoppyColors.skyTop,
+            PoppyColors.skyMid,
+            PoppyColors.skyBottom,
+          ],
         ),
-        const Positioned.fill(
-          child: IgnorePointer(
-            child: CustomPaint(
-              painter: _PolkaDotPainter(),
-            ),
-          ),
-        ),
-        child,
-      ],
+      ),
+      child: child,
     );
   }
 }
 
-class _PolkaDotPainter extends CustomPainter {
-  const _PolkaDotPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = PoppyColors.red.withValues(alpha: 0.14)
-      ..style = PaintingStyle.fill;
-
-    const spacing = 28.0;
-    const radius = 3.2;
-
-    var row = 0;
-    for (var y = 10.0; y < size.height + spacing; y += spacing) {
-      final offsetX = (row.isOdd) ? spacing / 2 : 0.0;
-      for (var x = -spacing + offsetX; x < size.width + spacing; x += spacing) {
-        canvas.drawCircle(Offset(x, y), radius, paint);
-      }
-      row++;
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-/// Cute hand-drawn card with thick near-black outline and solid offset shadow.
+/// Crisp white rounded card with soft elevation.
 class PoppyCard extends StatelessWidget {
   const PoppyCard({
     super.key,
     required this.child,
     this.color = PoppyColors.white,
     this.padding = const EdgeInsets.all(16),
-    this.borderRadius = 24,
-    this.borderWidth = 2.5,
-    this.shadowOffset = 4,
+    this.borderRadius = 20,
+    this.hasShadow = true,
     this.onTap,
   });
 
@@ -70,34 +42,32 @@ class PoppyCard extends StatelessWidget {
   final Color color;
   final EdgeInsetsGeometry padding;
   final double borderRadius;
-  final double borderWidth;
-  final double shadowOffset;
+  final bool hasShadow;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    final box = Container(
+    return Container(
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(borderRadius),
-        border: Border.all(color: PoppyColors.ink, width: borderWidth),
-        boxShadow: shadowOffset > 0
+        boxShadow: hasShadow
             ? [
                 BoxShadow(
-                  color: PoppyColors.ink,
-                  offset: Offset(0, shadowOffset),
-                  blurRadius: 0,
+                  color: PoppyColors.ink.withValues(alpha: 0.08),
+                  offset: const Offset(0, 4),
+                  blurRadius: 10,
                 ),
               ]
             : null,
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(borderRadius - borderWidth),
+        borderRadius: BorderRadius.circular(borderRadius),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(borderRadius - borderWidth),
+            borderRadius: BorderRadius.circular(borderRadius),
             child: Padding(
               padding: padding,
               child: child,
@@ -106,20 +76,51 @@ class PoppyCard extends StatelessWidget {
         ),
       ),
     );
-    return box;
   }
 }
 
-/// Big, rounded hand-drawn pill/button with thick outline.
+/// Soft frosted pill container for header stats and badges.
+class PoppyFrostPill extends StatelessWidget {
+  const PoppyFrostPill({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+    this.borderRadius = 20,
+    this.onTap,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final double borderRadius;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: PoppyColors.frost,
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: Padding(
+          padding: padding,
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
+/// Rounded pill button.
 class PoppyButton extends StatelessWidget {
   const PoppyButton({
     super.key,
     required this.label,
     required this.onPressed,
-    this.color = PoppyColors.pink,
+    this.color = PoppyColors.yellow,
     this.textColor = PoppyColors.ink,
     this.icon,
-    this.height = 54,
+    this.height = 52,
     this.expanded = true,
   });
 
@@ -137,16 +138,15 @@ class PoppyButton extends StatelessWidget {
       height: height,
       padding: const EdgeInsets.symmetric(horizontal: 20),
       decoration: BoxDecoration(
-        color: onPressed == null ? Colors.grey.shade200 : color,
+        color: onPressed == null ? Colors.grey.shade300 : color,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: PoppyColors.ink, width: 2.5),
         boxShadow: onPressed == null
             ? null
-            : const [
+            : [
                 BoxShadow(
-                  color: PoppyColors.ink,
-                  offset: Offset(0, 3.5),
-                  blurRadius: 0,
+                  color: PoppyColors.ink.withValues(alpha: 0.10),
+                  offset: const Offset(0, 4),
+                  blurRadius: 10,
                 ),
               ],
       ),
@@ -155,14 +155,14 @@ class PoppyButton extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           if (icon != null) ...[
-            Icon(icon, color: textColor, size: 22),
+            Icon(icon, color: textColor, size: 20),
             const SizedBox(width: 8),
           ],
           Text(
             label,
             style: TextStyle(
               fontFamily: 'Fredoka',
-              fontSize: 17,
+              fontSize: 16,
               fontWeight: FontWeight.w700,
               color: textColor,
             ),
@@ -182,9 +182,8 @@ class PoppyButton extends StatelessWidget {
   }
 }
 
-/// Shows a mascot PNG inside a white rounded card or circle so any white
-/// background in the PNG blends naturally and never looks boxed on the dots,
-/// and never stretches or crops the artwork.
+/// Displays a mascot PNG inside a clean white rounded circle or card so any
+/// white PNG background blends naturally without stretching or cropping.
 class PoppyMascotFrame extends StatelessWidget {
   const PoppyMascotFrame({
     super.key,
@@ -192,14 +191,14 @@ class PoppyMascotFrame extends StatelessWidget {
     this.size = 96,
     this.isCircle = true,
     this.padding = 8,
-    this.borderWidth = 2.5,
+    this.ringColor,
   });
 
   final String assetPath;
   final double size;
   final bool isCircle;
   final double padding;
-  final double borderWidth;
+  final Color? ringColor;
 
   @override
   Widget build(BuildContext context) {
@@ -211,12 +210,14 @@ class PoppyMascotFrame extends StatelessWidget {
         color: PoppyColors.white,
         shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
         borderRadius: isCircle ? null : BorderRadius.circular(24),
-        border: Border.all(color: PoppyColors.ink, width: borderWidth),
-        boxShadow: const [
+        border: ringColor != null
+            ? Border.all(color: ringColor!, width: 3)
+            : null,
+        boxShadow: [
           BoxShadow(
-            color: PoppyColors.ink,
-            offset: Offset(0, 3),
-            blurRadius: 0,
+            color: PoppyColors.ink.withValues(alpha: 0.10),
+            offset: const Offset(0, 4),
+            blurRadius: 12,
           ),
         ],
       ),
@@ -228,7 +229,7 @@ class PoppyMascotFrame extends StatelessWidget {
   }
 }
 
-/// Round heart checkbox for the To Buy list (big 44x44+ tap target).
+/// Sunny yellow circular heart/check button on the right of To Buy cards.
 class HeartCheckbox extends StatelessWidget {
   const HeartCheckbox({
     super.key,
@@ -248,17 +249,16 @@ class HeartCheckbox extends StatelessWidget {
         padding: const EdgeInsets.all(4),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          width: 38,
-          height: 38,
+          width: 36,
+          height: 36,
           decoration: BoxDecoration(
-            color: checked ? PoppyColors.red : PoppyColors.white,
+            color: checked ? PoppyColors.red : PoppyColors.yellow,
             shape: BoxShape.circle,
-            border: Border.all(color: PoppyColors.ink, width: 2.5),
           ),
           child: Icon(
             checked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-            size: 21,
-            color: checked ? PoppyColors.white : PoppyColors.red,
+            size: 19,
+            color: PoppyColors.white,
           ),
         ),
       ),
@@ -266,7 +266,7 @@ class HeartCheckbox extends StatelessWidget {
   }
 }
 
-/// Cute mascot popup used for checked-off items, payday logged, or wallet warning.
+/// Cute mascot popup used for checked-off items, payday logged, or wallet alerts.
 Future<void> showPoppyPopup(
   BuildContext context, {
   required String assetPath,
@@ -274,6 +274,7 @@ Future<void> showPoppyPopup(
   required String message,
   String buttonLabel = 'Yay!',
   Color buttonColor = PoppyColors.yellow,
+  Color buttonTextColor = PoppyColors.ink,
 }) {
   return showDialog<void>(
     context: context,
@@ -282,7 +283,6 @@ Future<void> showPoppyPopup(
         backgroundColor: PoppyColors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(28),
-          side: const BorderSide(color: PoppyColors.ink, width: 3),
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
@@ -291,9 +291,10 @@ Future<void> showPoppyPopup(
             children: [
               PoppyMascotFrame(
                 assetPath: assetPath,
-                size: 112,
+                size: 108,
                 isCircle: true,
                 padding: 10,
+                ringColor: PoppyColors.skyTop,
               ),
               const SizedBox(height: 16),
               Text(
@@ -313,6 +314,7 @@ Future<void> showPoppyPopup(
               PoppyButton(
                 label: buttonLabel,
                 color: buttonColor,
+                textColor: buttonTextColor,
                 onPressed: () => Navigator.of(ctx).pop(),
               ),
             ],

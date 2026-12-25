@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/poppy_models.dart';
 import '../state/poppy_store.dart';
 import '../theme/poppy_theme.dart';
@@ -81,10 +81,11 @@ class _MoneyScreenState extends State<MoneyScreen> {
     _noteController.clear();
     if (!mounted) return;
     FocusScope.of(context).unfocus();
+
     if (loggedType == TransactionType.payday) {
       await showPoppyPopup(
         context,
-        assetPath: 'assets/poppy-money.png',
+        assetPath: 'assets/cat-money.png',
         title: 'Payday logged!',
         message: '${formatPeso(amount)} added to your money.',
         buttonLabel: 'Woohoo!',
@@ -93,7 +94,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
     } else if (exceeded) {
       await showPoppyPopup(
         context,
-        assetPath: 'assets/poppy-empty-wallet.png',
+        assetPath: 'assets/cat-empty-wallet.png',
         title: 'Wallet alert!',
         message: 'You spent more than your Money left.',
         buttonLabel: 'Got it',
@@ -116,7 +117,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
     return SafeArea(
       bottom: false,
       child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+        padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -124,37 +125,46 @@ class _MoneyScreenState extends State<MoneyScreen> {
               'Money',
               style: Theme.of(context).textTheme.headlineLarge,
             ),
-            Text(
-              'Log paydays and spending',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: _MoneyStatCard(
-                    label: 'Money left',
-                    value: formatPeso(store.moneyLeft),
-                    color: store.moneyLeft < 0
-                        ? PoppyColors.softPink
-                        : PoppyColors.yellow,
+            const SizedBox(height: 10),
+            PoppyFrostPill(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 12,
+              ),
+              borderRadius: 22,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _TopStat(
+                      label: 'Money left',
+                      value: formatPeso(store.moneyLeft),
+                      valueColor: store.moneyLeft < 0
+                          ? PoppyColors.red
+                          : PoppyColors.ink,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _MoneyStatCard(
-                    label: 'Free to use',
-                    value: formatPeso(store.freeToUse),
-                    color: store.freeToUse < 0
-                        ? PoppyColors.softPink
-                        : PoppyColors.mint,
+                  Container(
+                    width: 1,
+                    height: 32,
+                    color: PoppyColors.ink.withValues(alpha: 0.14),
                   ),
-                ),
-              ],
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: _TopStat(
+                      label: 'Free to use',
+                      value: formatPeso(store.freeToUse),
+                      valueColor: store.freeToUse < 0
+                          ? PoppyColors.red
+                          : PoppyColors.ink,
+                    ),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
             PoppyCard(
               padding: const EdgeInsets.all(18),
+              borderRadius: 24,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -165,7 +175,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
                           label: 'Payday',
                           icon: Icons.south_west_rounded,
                           selected: _type == TransactionType.payday,
-                          selectedColor: PoppyColors.yellow,
+                          selectedColor: PoppyColors.softYellow,
                           onTap: () => setState(() {
                             _type = TransactionType.payday;
                             _errorText = null;
@@ -178,7 +188,7 @@ class _MoneyScreenState extends State<MoneyScreen> {
                           label: 'Spent',
                           icon: Icons.north_east_rounded,
                           selected: _type == TransactionType.spent,
-                          selectedColor: PoppyColors.pink,
+                          selectedColor: PoppyColors.softPink,
                           onTap: () => setState(() {
                             _type = TransactionType.spent;
                             _errorText = null;
@@ -206,23 +216,20 @@ class _MoneyScreenState extends State<MoneyScreen> {
                       prefixText: '₱ ',
                       prefixStyle: Theme.of(context).textTheme.headlineMedium,
                       filled: true,
-                      fillColor: PoppyColors.cream,
+                      fillColor: PoppyColors.inputBg,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 14,
                       ),
-                      enabledBorder: OutlineInputBorder(
+                      border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(18),
-                        borderSide: const BorderSide(
-                          color: PoppyColors.ink,
-                          width: 2.2,
-                        ),
+                        borderSide: BorderSide.none,
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(18),
                         borderSide: const BorderSide(
-                          color: PoppyColors.red,
-                          width: 2.5,
+                          color: PoppyColors.navBlue,
+                          width: 1.8,
                         ),
                       ),
                     ),
@@ -239,16 +246,14 @@ class _MoneyScreenState extends State<MoneyScreen> {
                       decoration: BoxDecoration(
                         color: PoppyColors.softPink,
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: PoppyColors.red, width: 2),
                       ),
                       child: Row(
                         children: [
                           const PoppyMascotFrame(
-                            assetPath: 'assets/poppy-empty-wallet.png',
-                            size: 50,
+                            assetPath: 'assets/cat-empty-wallet.png',
+                            size: 48,
                             isCircle: true,
                             padding: 4,
-                            borderWidth: 2,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -282,23 +287,20 @@ class _MoneyScreenState extends State<MoneyScreen> {
                           ? 'e.g. Dec 15 payday'
                           : 'e.g. Iced coffee',
                       filled: true,
-                      fillColor: PoppyColors.cream,
+                      fillColor: PoppyColors.inputBg,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 14,
                       ),
-                      enabledBorder: OutlineInputBorder(
+                      border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(18),
-                        borderSide: const BorderSide(
-                          color: PoppyColors.ink,
-                          width: 2.2,
-                        ),
+                        borderSide: BorderSide.none,
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(18),
                         borderSide: const BorderSide(
-                          color: PoppyColors.red,
-                          width: 2.5,
+                          color: PoppyColors.navBlue,
+                          width: 1.8,
                         ),
                       ),
                     ),
@@ -318,9 +320,8 @@ class _MoneyScreenState extends State<MoneyScreen> {
                         vertical: 14,
                       ),
                       decoration: BoxDecoration(
-                        color: PoppyColors.cream,
+                        color: PoppyColors.inputBg,
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: PoppyColors.ink, width: 2.2),
                       ),
                       child: Row(
                         children: [
@@ -355,12 +356,11 @@ class _MoneyScreenState extends State<MoneyScreen> {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 22),
                   PoppyButton(
                     label: 'Log it',
-                    color: _type == TransactionType.payday
-                        ? PoppyColors.yellow
-                        : PoppyColors.pink,
+                    color: PoppyColors.yellow,
+                    textColor: PoppyColors.ink,
                     onPressed: _logIt,
                   ),
                 ],
@@ -373,44 +373,42 @@ class _MoneyScreenState extends State<MoneyScreen> {
   }
 }
 
-class _MoneyStatCard extends StatelessWidget {
-  const _MoneyStatCard({
+class _TopStat extends StatelessWidget {
+  const _TopStat({
     required this.label,
     required this.value,
-    required this.color,
+    required this.valueColor,
   });
 
   final String label;
   final String value;
-  final Color color;
+  final Color valueColor;
 
   @override
   Widget build(BuildContext context) {
-    return PoppyCard(
-      color: color,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      borderRadius: 22,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: PoppyColors.ink,
-                  fontWeight: FontWeight.w600,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontSize: 12.5,
+                color: PoppyColors.ink.withValues(alpha: 0.72),
+                fontWeight: FontWeight.w500,
+              ),
+        ),
+        const SizedBox(height: 2),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            value,
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                  color: valueColor,
                 ),
           ),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              value,
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -436,25 +434,18 @@ class _TypeToggleButton extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 140),
-        height: 50,
+        height: 48,
         decoration: BoxDecoration(
-          color: selected ? selectedColor : PoppyColors.white,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: PoppyColors.ink, width: 2.3),
-          boxShadow: selected
-              ? const [
-                  BoxShadow(
-                    color: PoppyColors.ink,
-                    offset: Offset(0, 2.5),
-                    blurRadius: 0,
-                  ),
-                ]
+          color: selected ? selectedColor : PoppyColors.inputBg,
+          borderRadius: BorderRadius.circular(18),
+          border: selected
+              ? Border.all(color: PoppyColors.ink, width: 1.5)
               : null,
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, size: 20, color: PoppyColors.ink),
+            Icon(icon, size: 19, color: PoppyColors.ink),
             const SizedBox(width: 6),
             Text(
               label,

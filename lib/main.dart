@@ -69,7 +69,7 @@ class _PoppyHomeShellState extends State<PoppyHomeShell> {
       animation: widget.store,
       builder: (context, _) {
         return Scaffold(
-          body: PolkaDotBackground(
+          body: PoppySkyBackground(
             child: IndexedStack(
               index: _tabIndex,
               children: [
@@ -79,7 +79,7 @@ class _PoppyHomeShellState extends State<PoppyHomeShell> {
               ],
             ),
           ),
-          bottomNavigationBar: _PoppyBottomBar(
+          bottomNavigationBar: _FinchBottomBar(
             currentIndex: _tabIndex,
             onTap: (index) => setState(() => _tabIndex = index),
           ),
@@ -89,8 +89,8 @@ class _PoppyHomeShellState extends State<PoppyHomeShell> {
   }
 }
 
-class _PoppyBottomBar extends StatelessWidget {
-  const _PoppyBottomBar({
+class _FinchBottomBar extends StatelessWidget {
+  const _FinchBottomBar({
     required this.currentIndex,
     required this.onTap,
   });
@@ -106,13 +106,8 @@ class _PoppyBottomBar extends StatelessWidget {
       (label: 'History', icon: Icons.receipt_long_rounded),
     ];
 
-    return Container(
-      decoration: const BoxDecoration(
-        color: PoppyColors.white,
-        border: Border(
-          top: BorderSide(color: PoppyColors.ink, width: 2.8),
-        ),
-      ),
+    return ColoredBox(
+      color: PoppyColors.navBlue,
       child: SafeArea(
         top: false,
         child: Padding(
@@ -125,42 +120,41 @@ class _PoppyBottomBar extends StatelessWidget {
                 child: GestureDetector(
                   onTap: () => onTap(index),
                   behavior: HitTestBehavior.opaque,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 150),
-                    height: 52,
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    decoration: BoxDecoration(
-                      color: selected ? PoppyColors.pink : Colors.transparent,
-                      borderRadius: BorderRadius.circular(999),
-                      border: selected
-                          ? Border.all(color: PoppyColors.ink, width: 2.3)
-                          : null,
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          item.icon,
-                          size: 22,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 160),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
                           color: selected
-                              ? PoppyColors.ink
-                              : PoppyColors.mutedInk,
+                              ? PoppyColors.white.withValues(alpha: 0.25)
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(16),
                         ),
-                        const SizedBox(width: 6),
-                        Text(
-                          item.label,
-                          style: TextStyle(
-                            fontFamily: 'Fredoka',
-                            fontSize: 15,
-                            fontWeight:
-                                selected ? FontWeight.w700 : FontWeight.w500,
-                            color: selected
-                                ? PoppyColors.ink
-                                : PoppyColors.mutedInk,
-                          ),
+                        child: Icon(
+                          item.icon,
+                          size: 24,
+                          color: selected
+                              ? PoppyColors.yellow
+                              : PoppyColors.white.withValues(alpha: 0.85),
                         ),
-                      ],
-                    ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        item.label,
+                        style: TextStyle(
+                          fontFamily: 'Fredoka',
+                          fontSize: 12.5,
+                          fontWeight:
+                              selected ? FontWeight.w700 : FontWeight.w500,
+                          color: PoppyColors.white,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               );

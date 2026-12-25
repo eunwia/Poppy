@@ -24,12 +24,12 @@ class ToBuyScreen extends StatelessWidget {
     if (checkedNow) {
       await showPoppyPopup(
         context,
-        assetPath: 'assets/poppy-box.png',
+        assetPath: 'assets/cat-box.png',
         title: 'Got it!',
         message:
             '${item.name} (${formatPeso(item.price)}) checked off and logged as spent.',
         buttonLabel: 'Nice!',
-        buttonColor: PoppyColors.pink,
+        buttonColor: PoppyColors.yellow,
       );
     }
   }
@@ -37,95 +37,128 @@ class ToBuyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = store.items;
+    final remainingCount = items.where((e) => !e.isChecked).length;
 
     return SafeArea(
       bottom: false,
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
             child: Row(
               children: [
                 const PoppyMascotFrame(
-                  assetPath: 'assets/poppy-wave.png',
-                  size: 62,
+                  assetPath: 'assets/cat-wave.png',
+                  size: 58,
                   isCircle: true,
-                  padding: 6,
+                  padding: 5,
+                  ringColor: PoppyColors.yellow,
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'To Buy',
-                        style: Theme.of(context).textTheme.headlineLarge,
-                      ),
-                      Text(
-                        'Payday wishlist',
-                        style: Theme.of(context).textTheme.bodyMedium,
-                      ),
-                    ],
+                  child: PoppyFrostPill(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
+                    borderRadius: 20,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: _TopStat(
+                            label: 'Money left',
+                            value: formatPeso(store.moneyLeft),
+                            valueColor: store.moneyLeft < 0
+                                ? PoppyColors.red
+                                : PoppyColors.ink,
+                          ),
+                        ),
+                        Container(
+                          width: 1,
+                          height: 28,
+                          color: PoppyColors.ink.withValues(alpha: 0.14),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: _TopStat(
+                            label: 'To buy',
+                            value: formatPeso(store.toBuyTotal),
+                            valueColor: PoppyColors.ink,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.fromLTRB(20, 6, 20, 8),
             child: Row(
               children: [
+                const Icon(
+                  Icons.track_changes_rounded,
+                  size: 20,
+                  color: PoppyColors.red,
+                ),
+                const SizedBox(width: 8),
                 Expanded(
-                  child: _SummaryPill(
-                    label: 'Money left',
-                    value: formatPeso(store.moneyLeft),
-                    color: store.moneyLeft < 0
-                        ? PoppyColors.softPink
-                        : PoppyColors.yellow,
+                  child: Text(
+                    remainingCount == 1
+                        ? '1 item left'
+                        : '$remainingCount items left',
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _SummaryPill(
-                    label: 'To buy',
-                    value: formatPeso(store.toBuyTotal),
-                    color: PoppyColors.pink,
+                PoppyFrostPill(
+                  padding: const EdgeInsets.all(8),
+                  borderRadius: 999,
+                  onTap: () => _openAddItem(context),
+                  child: const Icon(
+                    Icons.add_rounded,
+                    size: 20,
+                    color: PoppyColors.ink,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 14),
           Expanded(
             child: items.isEmpty
                 ? Center(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 28),
                       child: PoppyCard(
-                        color: PoppyColors.cream,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 24,
-                          vertical: 28,
+                          vertical: 26,
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const PoppyMascotFrame(
-                              assetPath: 'assets/poppy-empty.png',
-                              size: 132,
+                              assetPath: 'assets/cat-empty.png',
+                              size: 128,
                               isCircle: false,
                               padding: 10,
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: 14),
                             Text(
-                              'Nothing to buy yet!',
+                              'Nothing to buy yet',
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
                             const SizedBox(height: 6),
                             Text(
-                              'Tap "+ Add item" to start your payday list.',
+                              'Tap "+ Add item" below to start your payday list.',
                               textAlign: TextAlign.center,
                               style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                            const SizedBox(height: 16),
+                            PoppyButton(
+                              label: '+ Add item',
+                              color: PoppyColors.yellow,
+                              onPressed: () => _openAddItem(context),
                             ),
                           ],
                         ),
@@ -133,12 +166,17 @@ class ToBuyScreen extends StatelessWidget {
                     ),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-                    itemCount: items.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    padding: const EdgeInsets.fromLTRB(18, 4, 18, 22),
+                    itemCount: items.length + 1,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
+                      if (index == items.length) {
+                        return _AddGoalFooterRow(
+                          onTap: () => _openAddItem(context),
+                        );
+                      }
                       final item = items[index];
-                      return _BuyItemTile(
+                      return _FinchBuyItemRow(
                         item: item,
                         onToggle: () => _handleToggle(context, item),
                         onTap: () => _openAddItem(context, item: item),
@@ -146,64 +184,54 @@ class ToBuyScreen extends StatelessWidget {
                     },
                   ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 6, 20, 14),
-            child: PoppyButton(
-              label: '+ Add item',
-              color: PoppyColors.yellow,
-              onPressed: () => _openAddItem(context),
-            ),
-          ),
         ],
       ),
     );
   }
 }
 
-class _SummaryPill extends StatelessWidget {
-  const _SummaryPill({
+class _TopStat extends StatelessWidget {
+  const _TopStat({
     required this.label,
     required this.value,
-    required this.color,
+    required this.valueColor,
   });
 
   final String label;
   final String value;
-  final Color color;
+  final Color valueColor;
 
   @override
   Widget build(BuildContext context) {
-    return PoppyCard(
-      color: color,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      borderRadius: 22,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: PoppyColors.ink,
-                  fontWeight: FontWeight.w600,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontSize: 12,
+                color: PoppyColors.ink.withValues(alpha: 0.72),
+                fontWeight: FontWeight.w500,
+              ),
+        ),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Text(
+            value,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: valueColor,
+                  fontWeight: FontWeight.w700,
                 ),
           ),
-          const SizedBox(height: 2),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: Alignment.centerLeft,
-            child: Text(
-              value,
-              style: Theme.of(context).textTheme.headlineMedium,
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-class _BuyItemTile extends StatelessWidget {
-  const _BuyItemTile({
+class _FinchBuyItemRow extends StatelessWidget {
+  const _FinchBuyItemRow({
     required this.item,
     required this.onToggle,
     required this.onTap,
@@ -215,107 +243,124 @@ class _BuyItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PoppyCard(
-      color: item.isChecked ? PoppyColors.softPink : PoppyColors.white,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      borderRadius: 22,
-      onTap: onTap,
-      child: Row(
-        children: [
-          HeartCheckbox(
-            checked: item.isChecked,
-            onTap: onToggle,
+    return Row(
+      children: [
+        PoppyCard(
+          color: PoppyColors.white,
+          padding: EdgeInsets.zero,
+          borderRadius: 16,
+          onTap: onTap,
+          child: SizedBox(
+            width: 52,
+            height: 52,
+            child: Center(
+              child: Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: item.category.chipColor,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Icon(
+                  item.category.icon,
+                  size: 20,
+                  color: PoppyColors.ink,
+                ),
+              ),
+            ),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: PoppyCard(
+            color: item.isChecked
+                ? PoppyColors.white.withValues(alpha: 0.75)
+                : PoppyColors.white,
+            padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+            borderRadius: 18,
+            onTap: onTap,
+            child: Row(
               children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        item.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              decoration: item.isChecked
+                                  ? TextDecoration.lineThrough
+                                  : null,
+                              color: item.isChecked
+                                  ? PoppyColors.mutedInk
+                                  : PoppyColors.ink,
+                            ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        '${item.category.label} · ${item.timing.label}',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              fontSize: 12,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
                 Text(
-                  item.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  formatPeso(item.price),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        decoration: item.isChecked
-                            ? TextDecoration.lineThrough
-                            : null,
                         color: item.isChecked
                             ? PoppyColors.mutedInk
                             : PoppyColors.ink,
+                        fontWeight: FontWeight.w700,
                       ),
                 ),
-                const SizedBox(height: 5),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  children: [
-                    _TagChip(
-                      label: item.category.label,
-                      icon: item.category.icon,
-                      color: item.category.chipColor,
-                    ),
-                    _TagChip(
-                      label: item.timing.label,
-                      color: item.timing == BuyTiming.thisPayday
-                          ? PoppyColors.softYellow
-                          : PoppyColors.white,
-                    ),
-                  ],
+                const SizedBox(width: 6),
+                HeartCheckbox(
+                  checked: item.isChecked,
+                  onTap: onToggle,
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 10),
-          Text(
-            formatPeso(item.price),
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color:
-                      item.isChecked ? PoppyColors.mutedInk : PoppyColors.ink,
-                ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-class _TagChip extends StatelessWidget {
-  const _TagChip({
-    required this.label,
-    required this.color,
-    this.icon,
-  });
+class _AddGoalFooterRow extends StatelessWidget {
+  const _AddGoalFooterRow({required this.onTap});
 
-  final String label;
-  final Color color;
-  final IconData? icon;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: PoppyColors.ink, width: 1.5),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 13, color: PoppyColors.ink),
-            const SizedBox(width: 4),
-          ],
-          Text(
-            label,
-            style: const TextStyle(
-              fontFamily: 'Fredoka',
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: PoppyColors.ink,
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.add_rounded,
+              color: PoppyColors.white,
+              size: 24,
             ),
-          ),
-        ],
+            const SizedBox(width: 14),
+            Text(
+              '+ Add item',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: PoppyColors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
+            ),
+          ],
+        ),
       ),
     );
   }

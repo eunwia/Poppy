@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/poppy_theme.dart';
 
 enum ItemCategory {
-  kitchen('Kitchen', Icons.soup_kitchen_rounded, PoppyColors.yellow),
-  room('Room', Icons.bed_rounded, PoppyColors.pink),
+  kitchen('Kitchen', Icons.soup_kitchen_rounded, PoppyColors.softYellow),
+  room('Room', Icons.bed_rounded, PoppyColors.softPink),
   me('Me', Icons.face_retouching_natural_rounded, PoppyColors.mint);
 
   const ItemCategory(this.label, this.icon, this.chipColor);

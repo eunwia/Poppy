@@ -37,32 +37,31 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: PolkaDotBackground(
+      body: PoppySkyBackground(
         child: SafeArea(
           child: Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 const PoppyMascotFrame(
-                  assetPath: 'assets/poppy-wave.png',
-                  size: 164,
+                  assetPath: 'assets/cat-wave.png',
+                  size: 156,
                   isCircle: true,
                   padding: 14,
-                  borderWidth: 3,
+                  ringColor: PoppyColors.yellow,
                 ),
                 const SizedBox(height: 22),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 26, vertical: 10),
+                      const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
                   decoration: BoxDecoration(
-                    color: PoppyColors.yellow,
+                    color: PoppyColors.white,
                     borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: PoppyColors.ink, width: 3),
-                    boxShadow: const [
+                    boxShadow: [
                       BoxShadow(
-                        color: PoppyColors.ink,
-                        offset: Offset(0, 4),
-                        blurRadius: 0,
+                        color: PoppyColors.ink.withValues(alpha: 0.08),
+                        offset: const Offset(0, 4),
+                        blurRadius: 12,
                       ),
                     ],
                   ),
@@ -70,17 +69,17 @@ class _SplashScreenState extends State<SplashScreen> {
                     'Poppy',
                     style: TextStyle(
                       fontFamily: 'Fredoka',
-                      fontSize: 36,
+                      fontSize: 34,
                       fontWeight: FontWeight.w700,
                       color: PoppyColors.ink,
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
                 Text(
                   'Payday list & money log',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: PoppyColors.mutedInk,
+                        color: PoppyColors.ink.withValues(alpha: 0.78),
                       ),
                 ),
               ],

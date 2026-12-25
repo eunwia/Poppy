@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/poppy_models.dart';
 import '../state/poppy_store.dart';
 import '../theme/poppy_theme.dart';
@@ -37,8 +37,9 @@ class _AddItemScreenState extends State<AddItemScreen> {
       _nameController.text = existing.name;
       final isWhole =
           (existing.price - existing.price.truncateToDouble()).abs() < 0.005;
-      _priceController.text =
-          isWhole ? existing.price.toStringAsFixed(0) : existing.price.toStringAsFixed(2);
+      _priceController.text = isWhole
+          ? existing.price.toStringAsFixed(0)
+          : existing.price.toStringAsFixed(2);
       _category = existing.category;
       _timing = existing.timing;
     } else {
@@ -109,7 +110,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: PolkaDotBackground(
+      body: PoppySkyBackground(
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
@@ -119,10 +120,11 @@ class _AddItemScreenState extends State<AddItemScreen> {
                 Row(
                   children: [
                     const PoppyMascotFrame(
-                      assetPath: 'assets/poppy-shopping-bag.png',
-                      size: 68,
+                      assetPath: 'assets/cat-shopping-bag.png',
+                      size: 62,
                       isCircle: true,
                       padding: 6,
+                      ringColor: PoppyColors.white,
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -135,7 +137,10 @@ class _AddItemScreenState extends State<AddItemScreen> {
                           ),
                           Text(
                             'What are we eyeing?',
-                            style: Theme.of(context).textTheme.bodyMedium,
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(color: PoppyColors.ink),
                           ),
                         ],
                       ),
@@ -146,11 +151,9 @@ class _AddItemScreenState extends State<AddItemScreen> {
                         tooltip: 'Delete item',
                         icon: Container(
                           padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: PoppyColors.softPink,
+                          decoration: const BoxDecoration(
+                            color: PoppyColors.white,
                             shape: BoxShape.circle,
-                            border:
-                                Border.all(color: PoppyColors.ink, width: 2),
                           ),
                           child: const Icon(
                             Icons.delete_outline_rounded,
@@ -161,9 +164,10 @@ class _AddItemScreenState extends State<AddItemScreen> {
                       ),
                   ],
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 16),
                 PoppyCard(
                   padding: const EdgeInsets.all(18),
+                  borderRadius: 24,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -176,7 +180,8 @@ class _AddItemScreenState extends State<AddItemScreen> {
                         controller: _nameController,
                         textCapitalization: TextCapitalization.sentences,
                         style: Theme.of(context).textTheme.bodyLarge,
-                        decoration: _inputDecoration(hintText: 'e.g. Matcha whisk'),
+                        decoration:
+                            _inputDecoration(hintText: 'e.g. Matcha whisk'),
                         onChanged: (_) {
                           if (_errorText != null) {
                             setState(() => _errorText = null);
@@ -214,17 +219,14 @@ class _AddItemScreenState extends State<AddItemScreen> {
                           decoration: BoxDecoration(
                             color: PoppyColors.softPink,
                             borderRadius: BorderRadius.circular(18),
-                            border:
-                                Border.all(color: PoppyColors.red, width: 2),
                           ),
                           child: Row(
                             children: [
                               const PoppyMascotFrame(
-                                assetPath: 'assets/poppy-empty-wallet.png',
-                                size: 52,
+                                assetPath: 'assets/cat-empty-wallet.png',
+                                size: 48,
                                 isCircle: true,
                                 padding: 4,
-                                borderWidth: 2,
                               ),
                               const SizedBox(width: 12),
                               Expanded(
@@ -286,8 +288,8 @@ class _AddItemScreenState extends State<AddItemScreen> {
                                 label: timing.label,
                                 selected: selected,
                                 selectedColor: timing == BuyTiming.thisPayday
-                                    ? PoppyColors.yellow
-                                    : PoppyColors.pink,
+                                    ? PoppyColors.softYellow
+                                    : PoppyColors.softPink,
                                 onTap: () => setState(() => _timing = timing),
                               ),
                             ),
@@ -315,6 +317,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
                       child: PoppyButton(
                         label: 'Cancel',
                         color: PoppyColors.white,
+                        textColor: PoppyColors.ink,
                         onPressed: () => Navigator.of(context).pop(),
                       ),
                     ),
@@ -323,6 +326,7 @@ class _AddItemScreenState extends State<AddItemScreen> {
                       child: PoppyButton(
                         label: 'Save',
                         color: PoppyColors.yellow,
+                        textColor: PoppyColors.ink,
                         onPressed: _save,
                       ),
                     ),
@@ -350,15 +354,15 @@ class _AddItemScreenState extends State<AddItemScreen> {
         color: PoppyColors.ink,
       ),
       filled: true,
-      fillColor: PoppyColors.cream,
+      fillColor: PoppyColors.inputBg,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      enabledBorder: OutlineInputBorder(
+      border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: PoppyColors.ink, width: 2.2),
+        borderSide: BorderSide.none,
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: PoppyColors.red, width: 2.5),
+        borderSide: const BorderSide(color: PoppyColors.navBlue, width: 1.8),
       ),
     );
   }
@@ -385,20 +389,13 @@ class _SelectablePill extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 140),
-        height: 48,
+        height: 46,
         padding: const EdgeInsets.symmetric(horizontal: 10),
         decoration: BoxDecoration(
-          color: selected ? selectedColor : PoppyColors.white,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: PoppyColors.ink, width: 2.2),
-          boxShadow: selected
-              ? const [
-                  BoxShadow(
-                    color: PoppyColors.ink,
-                    offset: Offset(0, 2.5),
-                    blurRadius: 0,
-                  ),
-                ]
+          color: selected ? selectedColor : PoppyColors.inputBg,
+          borderRadius: BorderRadius.circular(16),
+          border: selected
+              ? Border.all(color: PoppyColors.ink, width: 1.5)
               : null,
         ),
         child: Row(

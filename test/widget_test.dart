@@ -62,7 +62,7 @@ void main() {
     await tester.pumpWidget(PoppyApp(store: store, skipSplash: true));
     await tester.pumpAndSettle();
 
-    expect(find.text('To Buy'), findsOneWidget);
+    expect(find.text('Money left'), findsWidgets);
     expect(find.text('+ Add item'), findsOneWidget);
 
     await tester.tap(find.text('Money'));

@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 import '../models/poppy_models.dart';
 import '../state/poppy_store.dart';
 import '../theme/poppy_theme.dart';
@@ -59,16 +59,17 @@ class _HistoryScreenState extends State<HistoryScreen> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 20, 12),
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 12),
             child: Row(
               children: [
                 const PoppyMascotFrame(
-                  assetPath: 'assets/poppy-notes.png',
-                  size: 62,
+                  assetPath: 'assets/cat-notes.png',
+                  size: 58,
                   isCircle: true,
-                  padding: 6,
+                  padding: 5,
+                  ringColor: PoppyColors.white,
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,7 +80,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       ),
                       Text(
                         'Money in & out',
-                        style: Theme.of(context).textTheme.bodyMedium,
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(color: PoppyColors.ink),
                       ),
                     ],
                   ),
@@ -88,7 +92,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 18),
             child: Row(
               children: HistoryFilter.values.map((filter) {
                 final selected = _filter == filter;
@@ -101,21 +105,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       onTap: () => setState(() => _filter = filter),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 140),
-                        height: 46,
+                        height: 42,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: selected ? PoppyColors.yellow : PoppyColors.white,
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: PoppyColors.ink,
-                            width: 2.3,
-                          ),
+                          color: selected
+                              ? PoppyColors.white
+                              : PoppyColors.frost,
+                          borderRadius: BorderRadius.circular(18),
                           boxShadow: selected
-                              ? const [
+                              ? [
                                   BoxShadow(
-                                    color: PoppyColors.ink,
-                                    offset: Offset(0, 2.5),
-                                    blurRadius: 0,
+                                    color:
+                                        PoppyColors.ink.withValues(alpha: 0.08),
+                                    offset: const Offset(0, 3),
+                                    blurRadius: 8,
                                   ),
                                 ]
                               : null,
@@ -124,7 +127,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           filter.label,
                           style: TextStyle(
                             fontFamily: 'Fredoka',
-                            fontSize: 16,
+                            fontSize: 15,
                             fontWeight:
                                 selected ? FontWeight.w700 : FontWeight.w500,
                             color: PoppyColors.ink,
@@ -144,21 +147,20 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 28),
                       child: PoppyCard(
-                        color: PoppyColors.cream,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 24,
-                          vertical: 28,
+                          vertical: 26,
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const PoppyMascotFrame(
-                              assetPath: 'assets/poppy-sleeping.png',
-                              size: 132,
+                              assetPath: 'assets/cat-sleeping.png',
+                              size: 128,
                               isCircle: false,
                               padding: 10,
                             ),
-                            const SizedBox(height: 16),
+                            const SizedBox(height: 14),
                             Text(
                               'No transactions yet',
                               style: Theme.of(context).textTheme.titleLarge,
@@ -175,7 +177,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     ),
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                    padding: const EdgeInsets.fromLTRB(18, 2, 18, 22),
                     itemCount: filtered.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
@@ -185,72 +187,90 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           ? tx.note
                           : (isPayday ? 'Payday' : 'Spent');
 
-                      return PoppyCard(
-                        color: PoppyColors.white,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 12,
-                        ),
-                        borderRadius: 22,
-                        onTap: () => _openEditTransaction(tx),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color: isPayday
-                                    ? PoppyColors.yellow
-                                    : PoppyColors.pink,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: PoppyColors.ink,
-                                  width: 2.2,
+                      return Row(
+                        children: [
+                          PoppyCard(
+                            padding: EdgeInsets.zero,
+                            borderRadius: 16,
+                            onTap: () => _openEditTransaction(tx),
+                            child: SizedBox(
+                              width: 52,
+                              height: 52,
+                              child: Center(
+                                child: Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: isPayday
+                                        ? PoppyColors.softYellow
+                                        : PoppyColors.softPink,
+                                    borderRadius: BorderRadius.circular(11),
+                                  ),
+                                  child: Icon(
+                                    isPayday
+                                        ? Icons.south_west_rounded
+                                        : Icons.north_east_rounded,
+                                    color: isPayday
+                                        ? PoppyColors.ink
+                                        : PoppyColors.red,
+                                    size: 19,
+                                  ),
                                 ),
                               ),
-                              child: Icon(
-                                isPayday
-                                    ? Icons.south_west_rounded
-                                    : Icons.north_east_rounded,
-                                color: PoppyColors.ink,
-                                size: 22,
-                              ),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: PoppyCard(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 11,
+                              ),
+                              borderRadius: 18,
+                              onTap: () => _openEditTransaction(tx),
+                              child: Row(
                                 children: [
-                                  Text(
-                                    title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style:
-                                        Theme.of(context).textTheme.titleMedium,
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          title,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleMedium,
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          formatShortDate(tx.date),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodyMedium
+                                              ?.copyWith(fontSize: 12.5),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                  const SizedBox(height: 2),
+                                  const SizedBox(width: 10),
                                   Text(
-                                    formatShortDate(tx.date),
-                                    style:
-                                        Theme.of(context).textTheme.bodyMedium,
+                                    '${isPayday ? '+' : '-'}${formatPeso(tx.amount)}',
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleLarge
+                                        ?.copyWith(
+                                          color: isPayday
+                                              ? PoppyColors.ink
+                                              : PoppyColors.red,
+                                        ),
                                   ),
                                 ],
                               ),
                             ),
-                            const SizedBox(width: 10),
-                            Text(
-                              '${isPayday ? '+' : '-'}${formatPeso(tx.amount)}',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleLarge
-                                  ?.copyWith(
-                                    color: isPayday
-                                        ? PoppyColors.ink
-                                        : PoppyColors.red,
-                                  ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       );
                     },
                   ),
@@ -288,7 +308,9 @@ class _EditTransactionSheetState extends State<_EditTransactionSheet> {
     final isWhole =
         (tx.amount - tx.amount.truncateToDouble()).abs() < 0.005;
     _amountController = TextEditingController(
-      text: isWhole ? tx.amount.toStringAsFixed(0) : tx.amount.toStringAsFixed(2),
+      text: isWhole
+          ? tx.amount.toStringAsFixed(0)
+          : tx.amount.toStringAsFixed(2),
     );
     _noteController = TextEditingController(text: tx.note);
     _type = tx.type;
@@ -342,15 +364,10 @@ class _EditTransactionSheetState extends State<_EditTransactionSheet> {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
-      padding: EdgeInsets.fromLTRB(20, 18, 20, 20 + bottomInset),
+      padding: EdgeInsets.fromLTRB(20, 20, 20, 22 + bottomInset),
       decoration: const BoxDecoration(
         color: PoppyColors.white,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-        border: Border(
-          top: BorderSide(color: PoppyColors.ink, width: 3),
-          left: BorderSide(color: PoppyColors.ink, width: 3),
-          right: BorderSide(color: PoppyColors.ink, width: 3),
-        ),
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -370,10 +387,9 @@ class _EditTransactionSheetState extends State<_EditTransactionSheet> {
                   tooltip: 'Delete entry',
                   icon: Container(
                     padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       color: PoppyColors.softPink,
                       shape: BoxShape.circle,
-                      border: Border.all(color: PoppyColors.ink, width: 2),
                     ),
                     child: const Icon(
                       Icons.delete_outline_rounded,
@@ -401,12 +417,13 @@ class _EditTransactionSheetState extends State<_EditTransactionSheet> {
                         decoration: BoxDecoration(
                           color: selected
                               ? (t == TransactionType.payday
-                                  ? PoppyColors.yellow
-                                  : PoppyColors.pink)
-                              : PoppyColors.white,
-                          borderRadius: BorderRadius.circular(999),
-                          border:
-                              Border.all(color: PoppyColors.ink, width: 2.2),
+                                  ? PoppyColors.softYellow
+                                  : PoppyColors.softPink)
+                              : PoppyColors.inputBg,
+                          borderRadius: BorderRadius.circular(16),
+                          border: selected
+                              ? Border.all(color: PoppyColors.ink, width: 1.5)
+                              : null,
                         ),
                         child: Text(
                           t.label,
@@ -436,16 +453,10 @@ class _EditTransactionSheetState extends State<_EditTransactionSheet> {
                 prefixText: '₱ ',
                 labelText: 'Amount',
                 filled: true,
-                fillColor: PoppyColors.cream,
-                enabledBorder: OutlineInputBorder(
+                fillColor: PoppyColors.inputBg,
+                border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
-                  borderSide:
-                      const BorderSide(color: PoppyColors.ink, width: 2.2),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide:
-                      const BorderSide(color: PoppyColors.red, width: 2.5),
+                  borderSide: BorderSide.none,
                 ),
               ),
             ),
@@ -456,16 +467,10 @@ class _EditTransactionSheetState extends State<_EditTransactionSheet> {
               decoration: InputDecoration(
                 labelText: 'Note',
                 filled: true,
-                fillColor: PoppyColors.cream,
-                enabledBorder: OutlineInputBorder(
+                fillColor: PoppyColors.inputBg,
+                border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
-                  borderSide:
-                      const BorderSide(color: PoppyColors.ink, width: 2.2),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide:
-                      const BorderSide(color: PoppyColors.red, width: 2.5),
+                  borderSide: BorderSide.none,
                 ),
               ),
             ),
@@ -479,9 +484,8 @@ class _EditTransactionSheetState extends State<_EditTransactionSheet> {
                   vertical: 12,
                 ),
                 decoration: BoxDecoration(
-                  color: PoppyColors.cream,
+                  color: PoppyColors.inputBg,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: PoppyColors.ink, width: 2.2),
                 ),
                 child: Row(
                   children: [
@@ -512,7 +516,8 @@ class _EditTransactionSheetState extends State<_EditTransactionSheet> {
                 Expanded(
                   child: PoppyButton(
                     label: 'Cancel',
-                    color: PoppyColors.white,
+                    color: PoppyColors.inputBg,
+                    textColor: PoppyColors.ink,
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                 ),
@@ -521,6 +526,7 @@ class _EditTransactionSheetState extends State<_EditTransactionSheet> {
                   child: PoppyButton(
                     label: 'Save',
                     color: PoppyColors.yellow,
+                    textColor: PoppyColors.ink,
                     onPressed: _save,
                   ),
                 ),
