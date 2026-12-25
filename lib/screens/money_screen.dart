@@ -121,21 +121,48 @@ class _MoneyScreenState extends State<MoneyScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Money',
-              style: Theme.of(context).textTheme.headlineLarge,
+            Row(
+              children: [
+                const PoppyMascotFrame(
+                  assetPath: 'assets/cat-money.png',
+                  size: 84,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Money',
+                        style: Theme.of(context).textTheme.headlineLarge,
+                      ),
+                      Text(
+                        'Paydays & spending',
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodyMedium
+                            ?.copyWith(color: PoppyColors.ink),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 10),
-            PoppyFrostPill(
+            PoppyCard(
+              color: PoppyColors.white,
               padding: const EdgeInsets.symmetric(
-                horizontal: 16,
+                horizontal: 14,
                 vertical: 12,
               ),
-              borderRadius: 22,
+              borderRadius: 24,
               child: Row(
                 children: [
                   Expanded(
-                    child: _TopStat(
+                    child: _CuteMoneyStat(
+                      icon: Icons.savings_rounded,
+                      badgeColor: PoppyColors.softYellow,
+                      iconColor: PoppyColors.ink,
                       label: 'Money left',
                       value: formatPeso(store.moneyLeft),
                       valueColor: store.moneyLeft < 0
@@ -143,14 +170,37 @@ class _MoneyScreenState extends State<MoneyScreen> {
                           : PoppyColors.ink,
                     ),
                   ),
-                  Container(
-                    width: 1,
-                    height: 32,
-                    color: PoppyColors.ink.withValues(alpha: 0.14),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 1.5,
+                          height: 12,
+                          color: PoppyColors.softPink,
+                        ),
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 2),
+                          child: Icon(
+                            Icons.favorite_rounded,
+                            size: 12,
+                            color: PoppyColors.pink,
+                          ),
+                        ),
+                        Container(
+                          width: 1.5,
+                          height: 12,
+                          color: PoppyColors.softPink,
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(width: 14),
                   Expanded(
-                    child: _TopStat(
+                    child: _CuteMoneyStat(
+                      icon: Icons.account_balance_wallet_rounded,
+                      badgeColor: PoppyColors.mint,
+                      iconColor: PoppyColors.ink,
                       label: 'Free to use',
                       value: formatPeso(store.freeToUse),
                       valueColor: store.freeToUse < 0
@@ -371,39 +421,66 @@ class _MoneyScreenState extends State<MoneyScreen> {
   }
 }
 
-class _TopStat extends StatelessWidget {
-  const _TopStat({
+class _CuteMoneyStat extends StatelessWidget {
+  const _CuteMoneyStat({
+    required this.icon,
+    required this.badgeColor,
+    required this.iconColor,
     required this.label,
     required this.value,
     required this.valueColor,
   });
 
+  final IconData icon;
+  final Color badgeColor;
+  final Color iconColor;
   final String label;
   final String value;
   final Color valueColor;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontSize: 12.5,
-                color: PoppyColors.ink.withValues(alpha: 0.72),
-                fontWeight: FontWeight.w500,
-              ),
+        Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            color: badgeColor,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, size: 20, color: iconColor),
         ),
-        const SizedBox(height: 2),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(
-            value,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  color: valueColor,
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: 12,
+                        color: PoppyColors.mutedInk,
+                        fontWeight: FontWeight.w500,
+                      ),
                 ),
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  value,
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                        color: valueColor,
+                        fontSize: 21,
+                      ),
+                ),
+              ),
+            ],
           ),
         ),
       ],

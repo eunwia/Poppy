@@ -44,47 +44,95 @@ class ToBuyScreen extends StatelessWidget {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 12, 18, 10),
-            child: Row(
+            padding: const EdgeInsets.fromLTRB(18, 10, 18, 8),
+            child: Column(
               children: [
-                const PoppyMascotFrame(
-                  assetPath: 'assets/cat-wave.png',
-                  size: 84,
+                Row(
+                  children: [
+                    const PoppyMascotFrame(
+                      assetPath: 'assets/cat-wave.png',
+                      size: 84,
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'To Buy',
+                            style: Theme.of(context).textTheme.headlineLarge,
+                          ),
+                          Text(
+                            'Payday wishlist',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodyMedium
+                                ?.copyWith(color: PoppyColors.ink),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: PoppyFrostPill(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
-                    borderRadius: 20,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _TopStat(
-                            label: 'Money left',
-                            value: formatPeso(store.moneyLeft),
-                            valueColor: store.moneyLeft < 0
-                                ? PoppyColors.red
-                                : PoppyColors.ink,
-                          ),
+                const SizedBox(height: 10),
+                PoppyCard(
+                  color: PoppyColors.white,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  borderRadius: 24,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _CuteHeaderStat(
+                          icon: Icons.savings_rounded,
+                          badgeColor: PoppyColors.softYellow,
+                          iconColor: PoppyColors.ink,
+                          label: 'Money left',
+                          value: formatPeso(store.moneyLeft),
+                          valueColor: store.moneyLeft < 0
+                              ? PoppyColors.red
+                              : PoppyColors.ink,
                         ),
-                        Container(
-                          width: 1,
-                          height: 28,
-                          color: PoppyColors.ink.withValues(alpha: 0.14),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 1.5,
+                              height: 12,
+                              color: PoppyColors.softPink,
+                            ),
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 2),
+                              child: Icon(
+                                Icons.favorite_rounded,
+                                size: 12,
+                                color: PoppyColors.pink,
+                              ),
+                            ),
+                            Container(
+                              width: 1.5,
+                              height: 12,
+                              color: PoppyColors.softPink,
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: _TopStat(
-                            label: 'To buy',
-                            value: formatPeso(store.toBuyTotal),
-                            valueColor: PoppyColors.ink,
-                          ),
+                      ),
+                      Expanded(
+                        child: _CuteHeaderStat(
+                          icon: Icons.shopping_bag_rounded,
+                          badgeColor: PoppyColors.softPink,
+                          iconColor: PoppyColors.red,
+                          label: 'To buy',
+                          value: formatPeso(store.toBuyTotal),
+                          valueColor: PoppyColors.ink,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -188,39 +236,66 @@ class ToBuyScreen extends StatelessWidget {
   }
 }
 
-class _TopStat extends StatelessWidget {
-  const _TopStat({
+class _CuteHeaderStat extends StatelessWidget {
+  const _CuteHeaderStat({
+    required this.icon,
+    required this.badgeColor,
+    required this.iconColor,
     required this.label,
     required this.value,
     required this.valueColor,
   });
 
+  final IconData icon;
+  final Color badgeColor;
+  final Color iconColor;
   final String label;
   final String value;
   final Color valueColor;
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        Text(
-          label,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                fontSize: 12,
-                color: PoppyColors.ink.withValues(alpha: 0.72),
-                fontWeight: FontWeight.w500,
-              ),
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: badgeColor,
+            shape: BoxShape.circle,
+          ),
+          child: Icon(icon, size: 18, color: iconColor),
         ),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(
-            value,
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: valueColor,
-                  fontWeight: FontWeight.w700,
+        const SizedBox(width: 8),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontSize: 12,
+                        color: PoppyColors.mutedInk,
+                        fontWeight: FontWeight.w500,
+                      ),
                 ),
+              ),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  value,
+                  style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                        color: valueColor,
+                        fontSize: 21,
+                      ),
+                ),
+              ),
+            ],
           ),
         ),
       ],
