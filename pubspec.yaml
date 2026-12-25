@@ -74,6 +74,7 @@ flutter:
     - assets/calendar-icons/payday.png
     - assets/calendar-icons/restday.png
     - assets/calendar-icons/workday.png
+    - assets/pawket-logo.png
 
   fonts:
     - family: Fredoka

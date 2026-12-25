@@ -18,16 +18,26 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
+  static const _logoProvider = ResizeImage(
+    AssetImage('assets/pawket-logo.png'),
+    width: 512,
+  );
+  bool _started = false;
+
   @override
-  void initState() {
-    super.initState();
-    _init();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_started) {
+      _started = true;
+      _init();
+    }
   }
 
   Future<void> _init() async {
+    await precacheImage(_logoProvider, context);
     await Future.wait([
       widget.store.load(),
-      Future<void>.delayed(const Duration(milliseconds: 1100)),
+      Future<void>.delayed(const Duration(milliseconds: 1400)),
     ]);
     if (mounted) {
       widget.onReady();
@@ -43,40 +53,29 @@ class _SplashScreenState extends State<SplashScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const PoppyMascotFrame(
-                  assetPath: 'assets/cat-wave.png',
-                  size: 210,
+                const SizedBox(
+                  width: 210,
+                  height: 210,
+                  child: Image(
+                    image: _logoProvider,
+                    fit: BoxFit.contain,
+                  ),
                 ),
                 const SizedBox(height: 22),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 28, vertical: 10),
-                  decoration: BoxDecoration(
+                const SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3.2,
                     color: PoppyColors.white,
-                    borderRadius: BorderRadius.circular(999),
-                    boxShadow: [
-                      BoxShadow(
-                        color: PoppyColors.ink.withValues(alpha: 0.08),
-                        offset: const Offset(0, 4),
-                        blurRadius: 12,
-                      ),
-                    ],
-                  ),
-                  child: const Text(
-                    'Poppy',
-                    style: TextStyle(
-                      fontFamily: 'Fredoka',
-                      fontSize: 34,
-                      fontWeight: FontWeight.w700,
-                      color: PoppyColors.ink,
-                    ),
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 Text(
-                  'Payday list & money log',
+                  'Loading...',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        color: PoppyColors.ink.withValues(alpha: 0.78),
+                        color: PoppyColors.white,
+                        fontWeight: FontWeight.w600,
                       ),
                 ),
               ],
