@@ -8,9 +8,14 @@ import '../widgets/poppy_widgets.dart';
 import 'app_lock_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key, required this.store});
+  const ProfileScreen({
+    super.key,
+    required this.store,
+    this.onLockApp,
+  });
 
   final PoppyStore store;
+  final VoidCallback? onLockApp;
 
   List<BuyItem> get _previewChecklistItems {
     final unchecked = store.items.where((e) => !e.isChecked).toList();
@@ -392,7 +397,17 @@ class ProfileScreen extends StatelessWidget {
                         store: store,
                       ),
                     )
-                  else
+                  else ...[
+                    if (onLockApp != null) ...[
+                      PoppyButton(
+                        label: 'Lock app now',
+                        icon: Icons.lock_rounded,
+                        color: PoppyColors.yellow,
+                        height: 46,
+                        onPressed: onLockApp,
+                      ),
+                      const SizedBox(height: 10),
+                    ],
                     Row(
                       children: [
                         Expanded(
@@ -415,6 +430,7 @@ class ProfileScreen extends StatelessWidget {
                         ),
                       ],
                     ),
+                  ],
                 ],
               ),
             ),

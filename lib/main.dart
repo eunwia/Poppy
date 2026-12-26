@@ -70,15 +70,23 @@ class _PoppyAppState extends State<PoppyApp> with WidgetsBindingObserver {
                   store: widget.store,
                   onUnlocked: () => setState(() => _unlocked = true),
                 )
-              : PoppyHomeShell(store: widget.store),
+              : PoppyHomeShell(
+                  store: widget.store,
+                  onLockApp: () => setState(() => _unlocked = false),
+                ),
     );
   }
 }
 
 class PoppyHomeShell extends StatefulWidget {
-  const PoppyHomeShell({super.key, required this.store});
+  const PoppyHomeShell({
+    super.key,
+    required this.store,
+    this.onLockApp,
+  });
 
   final PoppyStore store;
+  final VoidCallback? onLockApp;
 
   @override
   State<PoppyHomeShell> createState() => _PoppyHomeShellState();
@@ -103,7 +111,10 @@ class _PoppyHomeShellState extends State<PoppyHomeShell> {
       case 3:
         content = HistoryScreen(store: widget.store);
       case 4:
-        content = ProfileScreen(store: widget.store);
+        content = ProfileScreen(
+          store: widget.store,
+          onLockApp: widget.onLockApp,
+        );
       default:
         content = const SizedBox.shrink();
     }

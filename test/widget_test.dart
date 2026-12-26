@@ -379,10 +379,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Money left'), findsWidgets);
 
-    // Navigate to Profile: Change lock & Turn off require passcode verification.
+    // Navigate to Profile: Lock app now instantly locks the app.
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Enabled · Numerical PIN'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Lock app now'));
+    await tester.tap(find.text('Lock app now'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter PIN'), findsOneWidget);
+
+    // Unlock again and navigate back to Profile.
+    for (final d in ['1', '2', '3', '4']) {
+      await tester.tap(find.text(d));
+    }
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enabled · Numerical PIN'), findsOneWidget);
+
+    // Change lock & Turn off require passcode verification.
 
     await tester.ensureVisible(find.text('Change lock'));
     await tester.tap(find.text('Change lock'));
