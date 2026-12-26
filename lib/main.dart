@@ -92,43 +92,45 @@ class _PoppyHomeShellState extends State<PoppyHomeShell> {
     if (!_visitedTabs.contains(index)) {
       return const SizedBox.shrink();
     }
+    Widget content;
     switch (index) {
       case 0:
-        return ToBuyScreen(store: widget.store);
+        content = ToBuyScreen(store: widget.store);
       case 1:
-        return MoneyScreen(store: widget.store);
+        content = MoneyScreen(store: widget.store);
       case 2:
-        return CalendarScreen(store: widget.store);
+        content = CalendarScreen(store: widget.store);
       case 3:
-        return HistoryScreen(store: widget.store);
+        content = HistoryScreen(store: widget.store);
       case 4:
-        return ProfileScreen(store: widget.store);
+        content = ProfileScreen(store: widget.store);
       default:
-        return const SizedBox.shrink();
+        content = const SizedBox.shrink();
     }
+    return RepaintBoundary(child: content);
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: widget.store,
-      builder: (context, _) {
-        return Scaffold(
-          body: PoppySkyBackground(
-            child: IndexedStack(
+    return Scaffold(
+      body: PoppySkyBackground(
+        child: AnimatedBuilder(
+          animation: widget.store,
+          builder: (context, _) {
+            return IndexedStack(
               index: _tabIndex,
               children: List.generate(5, _buildTab),
-            ),
-          ),
-          bottomNavigationBar: _FinchBottomBar(
-            currentIndex: _tabIndex,
-            onTap: (index) => setState(() {
-              _tabIndex = index;
-              _visitedTabs.add(index);
-            }),
-          ),
-        );
-      },
+            );
+          },
+        ),
+      ),
+      bottomNavigationBar: _FinchBottomBar(
+        currentIndex: _tabIndex,
+        onTap: (index) => setState(() {
+          _tabIndex = index;
+          _visitedTabs.add(index);
+        }),
+      ),
     );
   }
 }

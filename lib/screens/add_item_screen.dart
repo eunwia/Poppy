@@ -344,6 +344,7 @@ class _AddItemDialogState extends State<AddItemDialog> {
                               width: 24,
                               height: 24,
                               fit: BoxFit.contain,
+                              cacheWidth: 128,
                             ),
                           ),
                           const SizedBox(width: 10),

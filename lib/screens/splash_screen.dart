@@ -36,16 +36,22 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> _init() async {
     await precacheImage(_logoProvider, context);
     if (!mounted) return;
+    const precachePaths = [
+      ('assets/cat-wave.png', 256),
+      ('assets/cat-money.png', 256),
+      ('assets/cat-notes.png', 256),
+      ('assets/cat-empty.png', 512),
+      ('assets/cat-sleeping.png', 512),
+      ('assets/calendar-icons/workday.png', 144),
+      ('assets/calendar-icons/holiday.png', 144),
+      ('assets/calendar-icons/restday.png', 144),
+      ('assets/calendar-icons/payday.png', 144),
+      ('assets/calendar-icons/absent.png', 144),
+    ];
     await Future.wait([
       widget.store.load(),
-      precacheImage(
-        const ResizeImage(AssetImage('assets/cat-wave.png'), width: 256),
-        context,
-      ),
-      precacheImage(
-        const ResizeImage(AssetImage('assets/cat-empty.png'), width: 512),
-        context,
-      ),
+      for (final (path, width) in precachePaths)
+        precacheImage(ResizeImage(AssetImage(path), width: width), context),
       Future<void>.delayed(const Duration(milliseconds: 1400)),
     ]);
     if (mounted) {
