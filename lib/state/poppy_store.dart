@@ -13,10 +13,17 @@ class PoppyStore extends ChangeNotifier {
   static const _dayMoodsKey = 'poppy_day_moods_v1';
   static const _dayNotesKey = 'poppy_day_notes_v1';
   static const _dayPaydayTxKey = 'poppy_day_payday_tx_v1';
+  static const _appLockEnabledKey = 'poppy_app_lock_enabled_v1';
+  static const _appLockTypeKey = 'poppy_app_lock_type_v1';
+  static const _appLockSecretKey = 'poppy_app_lock_secret_v1';
 
   SharedPreferences? _prefs;
   bool _loaded = false;
   int _idCounter = 0;
+
+  bool _appLockEnabled = false;
+  AppLockType _appLockType = AppLockType.pin;
+  String? _appLockSecret;
 
   final List<BuyItem> _items = [];
   final List<BuyItem> _archivedItems = [];
@@ -26,6 +33,9 @@ class PoppyStore extends ChangeNotifier {
   final Map<String, String> _dayPaydayTxIds = {};
 
   bool get isLoaded => _loaded;
+  bool get isAppLockEnabled => _appLockEnabled && (_appLockSecret?.isNotEmpty ?? false);
+  AppLockType get appLockType => _appLockType;
+  int get appLockPinLength => _appLockSecret?.length ?? 4;
   List<BuyItem> get items => List.unmodifiable(_items);
   List<BuyItem> get archivedItems => List.unmodifiable(_archivedItems);
   List<MoneyTransaction> get transactions => List.unmodifiable(_transactions);
@@ -135,6 +145,10 @@ class PoppyStore extends ChangeNotifier {
         );
     }
 
+    _appLockEnabled = _prefs?.getBool(_appLockEnabledKey) ?? false;
+    _appLockType = AppLockType.fromName(_prefs?.getString(_appLockTypeKey));
+    _appLockSecret = _prefs?.getString(_appLockSecretKey);
+
     _loaded = true;
     notifyListeners();
     _syncHomeWidget();
@@ -185,7 +199,37 @@ class PoppyStore extends ChangeNotifier {
       _dayPaydayTxKey,
       jsonEncode(_dayPaydayTxIds),
     );
+    await _prefs!.setBool(_appLockEnabledKey, _appLockEnabled);
+    await _prefs!.setString(_appLockTypeKey, _appLockType.name);
+    if (_appLockSecret != null) {
+      await _prefs!.setString(_appLockSecretKey, _appLockSecret!);
+    } else {
+      await _prefs!.remove(_appLockSecretKey);
+    }
     _syncHomeWidget();
+  }
+
+  Future<void> setAppLock({
+    required AppLockType type,
+    required String secret,
+  }) async {
+    _appLockEnabled = true;
+    _appLockType = type;
+    _appLockSecret = secret;
+    notifyListeners();
+    await _persist();
+  }
+
+  Future<void> disableAppLock() async {
+    _appLockEnabled = false;
+    _appLockSecret = null;
+    notifyListeners();
+    await _persist();
+  }
+
+  bool verifyAppLock(String attempt) {
+    if (!isAppLockEnabled) return true;
+    return attempt == _appLockSecret;
   }
 
   Future<void> addItem({

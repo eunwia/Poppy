@@ -158,13 +158,19 @@ class PoppyButton extends StatelessWidget {
             Icon(icon, color: textColor, size: 20),
             const SizedBox(width: 8),
           ],
-          Text(
-            label,
-            style: TextStyle(
-              fontFamily: 'Fredoka',
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: textColor,
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontFamily: 'Fredoka',
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: textColor,
+                ),
+              ),
             ),
           ),
         ],

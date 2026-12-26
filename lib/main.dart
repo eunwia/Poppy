@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'screens/app_lock_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/money_screen.dart';
@@ -28,13 +29,29 @@ class PoppyApp extends StatefulWidget {
   State<PoppyApp> createState() => _PoppyAppState();
 }
 
-class _PoppyAppState extends State<PoppyApp> {
+class _PoppyAppState extends State<PoppyApp> with WidgetsBindingObserver {
   late bool _showSplash;
+  late bool _unlocked;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _showSplash = !widget.skipSplash;
+    _unlocked = false;
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused && widget.store.isAppLockEnabled) {
+      setState(() => _unlocked = false);
+    }
   }
 
   @override
@@ -48,7 +65,12 @@ class _PoppyAppState extends State<PoppyApp> {
               store: widget.store,
               onReady: () => setState(() => _showSplash = false),
             )
-          : PoppyHomeShell(store: widget.store),
+          : (widget.store.isAppLockEnabled && !_unlocked)
+              ? AppLockScreen(
+                  store: widget.store,
+                  onUnlocked: () => setState(() => _unlocked = true),
+                )
+              : PoppyHomeShell(store: widget.store),
     );
   }
 }

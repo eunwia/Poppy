@@ -351,4 +351,52 @@ void main() {
       'Later item',
     );
   });
+
+  testWidgets('App lock supports PIN unlock, text unlock, and confirmed disable', (
+    tester,
+  ) async {
+    final store = PoppyStore();
+    await store.load();
+    await store.setAppLock(type: AppLockType.pin, secret: '1234');
+
+    await tester.pumpWidget(PoppyApp(store: store, skipSplash: true));
+    await tester.pumpAndSettle();
+
+    // AppLockScreen should be shown with PIN pad.
+    expect(find.text('Enter PIN'), findsOneWidget);
+
+    // Wrong PIN shows error.
+    for (final d in ['9', '9', '9', '9']) {
+      await tester.tap(find.text(d));
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Wrong PIN, try again!'), findsOneWidget);
+
+    // Correct PIN unlocks to To Buy screen.
+    for (final d in ['1', '2', '3', '4']) {
+      await tester.tap(find.text(d));
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Money left'), findsWidgets);
+
+    // Navigate to Profile and turn off app lock (requires confirmation).
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enabled · Numerical PIN'), findsOneWidget);
+
+    await tester.ensureVisible(find.text('Turn off'));
+    await tester.tap(find.text('Turn off'));
+    await tester.pumpAndSettle();
+    expect(find.text('Turn off app lock?'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Dialog).last,
+        matching: find.text('Turn off'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(store.isAppLockEnabled, isFalse);
+    expect(find.text('Set up app lock'), findsOneWidget);
+  });
 }

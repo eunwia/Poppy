@@ -5,6 +5,7 @@ import '../services/home_widget_service.dart';
 import '../state/poppy_store.dart';
 import '../theme/poppy_theme.dart';
 import '../widgets/poppy_widgets.dart';
+import 'app_lock_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.store});
@@ -58,6 +59,18 @@ class ProfileScreen extends StatelessWidget {
         buttonColor: PoppyColors.yellow,
       );
     }
+  }
+
+  Future<void> _turnOffAppLock(BuildContext context) async {
+    final confirmed = await showPoppyConfirmDialog(
+      context,
+      title: 'Turn off app lock?',
+      message:
+          'Anyone using this device will be able to open Pawket without a passcode.',
+      confirmLabel: 'Turn off',
+    );
+    if (!confirmed) return;
+    await store.disableAppLock();
   }
 
   @override
@@ -307,6 +320,88 @@ class ProfileScreen extends StatelessWidget {
                       widgetLabel: 'Pawket To Buy',
                     ),
                   ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 14),
+            PoppyCard(
+              padding: const EdgeInsets.all(18),
+              borderRadius: 24,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: const BoxDecoration(
+                          color: PoppyColors.softYellow,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.lock_rounded,
+                          size: 19,
+                          color: PoppyColors.ink,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'App lock',
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                            Text(
+                              store.isAppLockEnabled
+                                  ? 'Enabled · ${store.appLockType.label}'
+                                  : 'Off · Protect Pawket with PIN or password',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  if (!store.isAppLockEnabled)
+                    PoppyButton(
+                      label: 'Set up app lock',
+                      icon: Icons.lock_outline_rounded,
+                      color: PoppyColors.yellow,
+                      onPressed: () => showAppLockSetupDialog(
+                        context,
+                        store: store,
+                      ),
+                    )
+                  else
+                    Row(
+                      children: [
+                        Expanded(
+                          child: PoppyButton(
+                            label: 'Change lock',
+                            color: PoppyColors.skyTop,
+                            height: 46,
+                            onPressed: () => showAppLockSetupDialog(
+                              context,
+                              store: store,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: PoppyButton(
+                            label: 'Turn off',
+                            color: PoppyColors.softPink,
+                            textColor: PoppyColors.red,
+                            height: 46,
+                            onPressed: () => _turnOffAppLock(context),
+                          ),
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ),

@@ -1,6 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import '../theme/poppy_theme.dart';
 
+enum AppLockType {
+  pin('Numerical PIN'),
+  text('Text password');
+
+  const AppLockType(this.label);
+  final String label;
+
+  static AppLockType fromName(String? value) {
+    return AppLockType.values.firstWhere(
+      (e) => e.name == value,
+      orElse: () => AppLockType.pin,
+    );
+  }
+}
+
 enum ItemCategory {
   groceries(
     'Groceries',
