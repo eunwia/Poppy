@@ -581,10 +581,12 @@ class _FinchBuyItemRow extends StatelessWidget {
                           fit: BoxFit.contain,
                         ),
                       )
-                    : Icon(
-                        item.category.icon,
-                        size: 20,
-                        color: PoppyColors.ink,
+                    : Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: Image.asset(
+                          item.category.assetPath,
+                          fit: BoxFit.contain,
+                        ),
                       ),
               ),
             ),

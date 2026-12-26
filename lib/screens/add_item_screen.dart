@@ -289,11 +289,15 @@ class _AddItemDialogState extends State<AddItemDialog> {
                         Container(
                           width: 28,
                           height: 28,
+                          padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
                             color: cat.chipColor,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Icon(cat.icon, size: 16, color: PoppyColors.ink),
+                          child: Image.asset(
+                            cat.assetPath,
+                            fit: BoxFit.contain,
+                          ),
                         ),
                         const SizedBox(width: 10),
                         Text(

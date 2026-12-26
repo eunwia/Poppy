@@ -193,10 +193,12 @@ class _ArchivedItemRow extends StatelessWidget {
                   color: item.category.chipColor,
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: Icon(
-                  item.category.icon,
-                  size: 20,
-                  color: PoppyColors.ink,
+                child: Padding(
+                  padding: const EdgeInsets.all(6),
+                  child: Image.asset(
+                    item.category.assetPath,
+                    fit: BoxFit.contain,
+                  ),
                 ),
               ),
             ),

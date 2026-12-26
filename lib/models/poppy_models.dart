@@ -2,20 +2,52 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/poppy_theme.dart';
 
 enum ItemCategory {
-  groceries('Groceries', Icons.local_grocery_store_rounded, PoppyColors.mint),
-  food('Food', Icons.restaurant_rounded, PoppyColors.softYellow),
-  appliances('Appliances', Icons.kitchen_rounded, PoppyColors.skyTop),
-  gadget('Gadget', Icons.devices_rounded, PoppyColors.softPink),
-  household('Household', Icons.home_rounded, PoppyColors.softYellow),
-  selfCare('Self', Icons.face_retouching_natural_rounded, PoppyColors.softPink),
+  groceries(
+    'Groceries',
+    'assets/category-icon/groceries.png',
+    Icons.local_grocery_store_rounded,
+    PoppyColors.mint,
+  ),
+  food(
+    'Food',
+    'assets/category-icon/food.png',
+    Icons.restaurant_rounded,
+    PoppyColors.softYellow,
+  ),
+  appliances(
+    'Appliances',
+    'assets/category-icon/appliances.png',
+    Icons.kitchen_rounded,
+    PoppyColors.skyTop,
+  ),
+  gadget(
+    'Gadget',
+    'assets/category-icon/gadget.png',
+    Icons.devices_rounded,
+    PoppyColors.softPink,
+  ),
+  household(
+    'Household',
+    'assets/category-icon/household.png',
+    Icons.home_rounded,
+    PoppyColors.softYellow,
+  ),
+  selfCare(
+    'Self',
+    'assets/category-icon/self.png',
+    Icons.face_retouching_natural_rounded,
+    PoppyColors.softPink,
+  ),
   onlineShopping(
     'Online shopping',
+    'assets/category-icon/online-shopping.png',
     Icons.local_shipping_rounded,
     PoppyColors.softPink,
   );
 
-  const ItemCategory(this.label, this.icon, this.chipColor);
+  const ItemCategory(this.label, this.assetPath, this.icon, this.chipColor);
   final String label;
+  final String assetPath;
   final IconData icon;
   final Color chipColor;
 

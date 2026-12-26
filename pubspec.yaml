@@ -75,6 +75,13 @@ flutter:
     - assets/calendar-icons/payday.png
     - assets/calendar-icons/restday.png
     - assets/calendar-icons/workday.png
+    - assets/category-icon/appliances.png
+    - assets/category-icon/food.png
+    - assets/category-icon/gadget.png
+    - assets/category-icon/groceries.png
+    - assets/category-icon/household.png
+    - assets/category-icon/online-shopping.png
+    - assets/category-icon/self.png
     - assets/platform-icons/pinduoduo.png
     - assets/platform-icons/shopee.png
     - assets/platform-icons/tiktok.png
