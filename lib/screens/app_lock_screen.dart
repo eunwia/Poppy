@@ -458,6 +458,187 @@ Future<void> showAppLockSetupDialog(
   );
 }
 
+/// Prompts the user to verify their current PIN or password before sensitive
+/// app-lock changes (e.g. changing or turning off the lock).
+Future<bool> showVerifyAppLockDialog(
+  BuildContext context, {
+  required PoppyStore store,
+  required String actionLabel,
+}) async {
+  if (!store.isAppLockEnabled) return true;
+  final verified = await showDialog<bool>(
+    context: context,
+    builder: (_) => _VerifyAppLockDialog(
+      store: store,
+      actionLabel: actionLabel,
+    ),
+  );
+  return verified ?? false;
+}
+
+class _VerifyAppLockDialog extends StatefulWidget {
+  const _VerifyAppLockDialog({
+    required this.store,
+    required this.actionLabel,
+  });
+
+  final PoppyStore store;
+  final String actionLabel;
+
+  @override
+  State<_VerifyAppLockDialog> createState() => _VerifyAppLockDialogState();
+}
+
+class _VerifyAppLockDialogState extends State<_VerifyAppLockDialog> {
+  final _controller = TextEditingController();
+  bool _obscure = true;
+  String? _errorText;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _verify() {
+    final isPin = widget.store.appLockType == AppLockType.pin;
+    if (widget.store.verifyAppLock(_controller.text)) {
+      Navigator.of(context).pop(true);
+    } else {
+      setState(() {
+        _errorText = 'Incorrect ${isPin ? 'PIN' : 'password'}. Try again.';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isPin = widget.store.appLockType == AppLockType.pin;
+
+    return Dialog(
+      backgroundColor: PoppyColors.white,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 380),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: const BoxDecoration(
+                      color: PoppyColors.softYellow,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.verified_user_rounded,
+                      color: PoppyColors.ink,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Verify passcode',
+                          style: Theme.of(context).textTheme.headlineMedium,
+                        ),
+                        Text(
+                          'Enter your ${isPin ? 'PIN' : 'password'} to ${widget.actionLabel}.',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _controller,
+                obscureText: _obscure,
+                autofocus: true,
+                keyboardType:
+                    isPin ? TextInputType.number : TextInputType.text,
+                inputFormatters: isPin
+                    ? [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(8),
+                      ]
+                    : null,
+                onSubmitted: (_) => _verify(),
+                onChanged: (_) {
+                  if (_errorText != null) setState(() => _errorText = null);
+                },
+                decoration: InputDecoration(
+                  hintText: isPin ? 'Current PIN' : 'Current password',
+                  filled: true,
+                  fillColor: PoppyColors.inputBg,
+                  suffixIcon: IconButton(
+                    onPressed: () => setState(() => _obscure = !_obscure),
+                    icon: Icon(
+                      _obscure
+                          ? Icons.visibility_off_rounded
+                          : Icons.visibility_rounded,
+                      color: PoppyColors.mutedInk,
+                      size: 20,
+                    ),
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              if (_errorText != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _errorText!,
+                  style: Theme.of(context)
+                      .textTheme
+                      .bodyMedium
+                      ?.copyWith(color: PoppyColors.red),
+                ),
+              ],
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: PoppyButton(
+                      label: 'Cancel',
+                      color: PoppyColors.inputBg,
+                      textColor: PoppyColors.ink,
+                      height: 46,
+                      onPressed: () => Navigator.of(context).pop(false),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: PoppyButton(
+                      label: 'Verify',
+                      color: PoppyColors.yellow,
+                      height: 46,
+                      onPressed: _verify,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _AppLockSetupDialog extends StatefulWidget {
   const _AppLockSetupDialog({required this.store});
 

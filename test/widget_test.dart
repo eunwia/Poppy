@@ -379,13 +379,42 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Money left'), findsWidgets);
 
-    // Navigate to Profile and turn off app lock (requires confirmation).
+    // Navigate to Profile: Change lock & Turn off require passcode verification.
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Enabled · Numerical PIN'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Change lock'));
+    await tester.tap(find.text('Change lock'));
+    await tester.pumpAndSettle();
+    expect(find.text('Verify passcode'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).last, '0000');
+    await tester.tap(find.text('Verify'));
+    await tester.pumpAndSettle();
+    expect(find.text('Incorrect PIN. Try again.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).last, '1234');
+    await tester.tap(find.text('Verify'));
+    await tester.pumpAndSettle();
+    expect(find.text('Change app lock'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(Dialog).last,
+        matching: find.text('Cancel'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Turn off requires passcode verification first, then confirmation dialog.
     await tester.ensureVisible(find.text('Turn off'));
     await tester.tap(find.text('Turn off'));
+    await tester.pumpAndSettle();
+    expect(find.text('Verify passcode'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).last, '1234');
+    await tester.tap(find.text('Verify'));
     await tester.pumpAndSettle();
     expect(find.text('Turn off app lock?'), findsOneWidget);
 
@@ -398,5 +427,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.isAppLockEnabled, isFalse);
     expect(find.text('Set up app lock'), findsOneWidget);
+
+    // When app lock is off, Set up app lock opens directly without verification.
+    await tester.ensureVisible(find.text('Set up app lock'));
+    await tester.tap(find.text('Set up app lock'));
+    await tester.pumpAndSettle();
+    expect(find.text('Verify passcode'), findsNothing);
+    expect(find.text('Set up app lock'), findsWidgets);
   });
 }

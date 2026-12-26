@@ -61,7 +61,23 @@ class ProfileScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _changeAppLock(BuildContext context) async {
+    final verified = await showVerifyAppLockDialog(
+      context,
+      store: store,
+      actionLabel: 'change app lock',
+    );
+    if (!verified || !context.mounted) return;
+    await showAppLockSetupDialog(context, store: store);
+  }
+
   Future<void> _turnOffAppLock(BuildContext context) async {
+    final verified = await showVerifyAppLockDialog(
+      context,
+      store: store,
+      actionLabel: 'turn off app lock',
+    );
+    if (!verified || !context.mounted) return;
     final confirmed = await showPoppyConfirmDialog(
       context,
       title: 'Turn off app lock?',
@@ -384,10 +400,7 @@ class ProfileScreen extends StatelessWidget {
                             label: 'Change lock',
                             color: PoppyColors.skyTop,
                             height: 46,
-                            onPressed: () => showAppLockSetupDialog(
-                              context,
-                              store: store,
-                            ),
+                            onPressed: () => _changeAppLock(context),
                           ),
                         ),
                         const SizedBox(width: 10),
