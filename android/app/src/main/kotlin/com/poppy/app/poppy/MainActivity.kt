@@ -22,6 +22,9 @@ class MainActivity : FlutterActivity() {
                         val moneyLeft = call.argument<String>("moneyLeft") ?: "₱0"
                         val toBuyTotal = call.argument<String>("toBuyTotal") ?: "₱0"
                         val itemsLeft = call.argument<Int>("itemsLeft") ?: 0
+                        val checklistTitle =
+                            call.argument<String>("checklistTitle") ?: "To Buy · General"
+                        val checklistCount = call.argument<Int>("checklistCount") ?: 0
                         val checklistJson = call.argument<String>("checklistJson") ?: "[]"
                         getSharedPreferences(
                             PawketWidgetProvider.PREFS_NAME,
@@ -30,6 +33,8 @@ class MainActivity : FlutterActivity() {
                             .putString(PawketWidgetProvider.KEY_MONEY_LEFT, moneyLeft)
                             .putString(PawketWidgetProvider.KEY_TO_BUY, toBuyTotal)
                             .putInt(PawketWidgetProvider.KEY_ITEMS_LEFT, itemsLeft)
+                            .putString(PawketChecklistWidgetProvider.KEY_CHECKLIST_TITLE, checklistTitle)
+                            .putInt(PawketChecklistWidgetProvider.KEY_CHECKLIST_COUNT, checklistCount)
                             .putString(PawketChecklistWidgetProvider.KEY_CHECKLIST_JSON, checklistJson)
                             .apply()
                         PawketWidgetProvider.updateAllWidgets(this)

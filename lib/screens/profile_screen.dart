@@ -17,11 +17,21 @@ class ProfileScreen extends StatelessWidget {
   final PoppyStore store;
   final VoidCallback? onLockApp;
 
-  List<BuyItem> get _previewChecklistItems {
+  List<BuyItem> get _sectionUncheckedItems {
     final unchecked = store.items.where((e) => !e.isChecked).toList();
+    return unchecked.where((e) {
+      if (store.checklistWidgetSection == ChecklistWidgetSection.onlineShopping) {
+        return e.category == ItemCategory.onlineShopping;
+      }
+      return e.category != ItemCategory.onlineShopping;
+    }).toList();
+  }
+
+  List<BuyItem> get _previewChecklistItems {
+    final sectionUnchecked = _sectionUncheckedItems;
     return [
-      ...unchecked.where((e) => e.timing == BuyTiming.thisPayday),
-      ...unchecked.where((e) => e.timing == BuyTiming.later),
+      ...sectionUnchecked.where((e) => e.timing == BuyTiming.thisPayday),
+      ...sectionUnchecked.where((e) => e.timing == BuyTiming.later),
     ].take(4).toList();
   }
 
@@ -39,6 +49,8 @@ class ProfileScreen extends StatelessWidget {
       moneyLeft: formatPeso(store.moneyLeft),
       toBuyTotal: formatPeso(store.toBuyTotal),
       itemsLeft: unchecked.length,
+      checklistTitle: store.checklistWidgetSection.widgetTitle,
+      checklistCount: _sectionUncheckedItems.length,
       checklistJson: jsonEncode(checklistPayload),
     );
     final pinned = await HomeWidgetService.requestPinWidget(style: style);
@@ -99,6 +111,7 @@ class ProfileScreen extends StatelessWidget {
     final remainingCount = store.items.where((e) => !e.isChecked).length;
     final itemsLabel =
         remainingCount == 1 ? '1 item left' : '$remainingCount items left';
+    final sectionCount = _sectionUncheckedItems.length;
     final checklistPreview = _previewChecklistItems;
 
     return SafeArea(
@@ -255,6 +268,56 @@ class ProfileScreen extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: PoppyColors.inputBg,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      children: ChecklistWidgetSection.values.map((section) {
+                        final selected = store.checklistWidgetSection == section;
+                        return Expanded(
+                          child: GestureDetector(
+                            onTap: () => store.setChecklistWidgetSection(section),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 160),
+                              height: 36,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: selected
+                                    ? PoppyColors.white
+                                    : Colors.transparent,
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: selected
+                                    ? [
+                                        BoxShadow(
+                                          color: PoppyColors.ink
+                                              .withValues(alpha: 0.08),
+                                          offset: const Offset(0, 2),
+                                          blurRadius: 6,
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                              child: Text(
+                                section.label,
+                                style: TextStyle(
+                                  fontFamily: 'Fredoka',
+                                  fontSize: 13,
+                                  fontWeight: selected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: PoppyColors.ink,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
                   _WidgetPreviewFrame(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -268,11 +331,11 @@ class ProfileScreen extends StatelessWidget {
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'To Buy',
+                                store.checklistWidgetSection.widgetTitle,
                                 style: Theme.of(context).textTheme.titleMedium,
                               ),
                             ),
-                            _YellowPill(label: '$remainingCount left'),
+                            _YellowPill(label: '$sectionCount left'),
                           ],
                         ),
                         const SizedBox(height: 10),

@@ -23,6 +23,8 @@ class PawketChecklistWidgetProvider : AppWidgetProvider() {
     }
 
     companion object {
+        const val KEY_CHECKLIST_TITLE = "checklist_title"
+        const val KEY_CHECKLIST_COUNT = "checklist_count"
         const val KEY_CHECKLIST_JSON = "checklist_json"
 
         private val ROW_IDS = intArrayOf(
@@ -62,10 +64,13 @@ class PawketChecklistWidgetProvider : AppWidgetProvider() {
                 PawketWidgetProvider.PREFS_NAME,
                 Context.MODE_PRIVATE,
             )
-            val itemsLeft = prefs.getInt(PawketWidgetProvider.KEY_ITEMS_LEFT, 0)
+            val itemsLeft = prefs.getInt(KEY_CHECKLIST_COUNT, 0)
+            val checklistTitle =
+                prefs.getString(KEY_CHECKLIST_TITLE, "To Buy · General") ?: "To Buy · General"
             val rawJson = prefs.getString(KEY_CHECKLIST_JSON, "[]") ?: "[]"
 
             val views = RemoteViews(context.packageName, R.layout.pawket_checklist_widget)
+            views.setTextViewText(R.id.checklist_title, checklistTitle)
             views.setTextViewText(R.id.checklist_items_left, "$itemsLeft left")
 
             val array = try {

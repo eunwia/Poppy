@@ -20,11 +20,12 @@
             android:src="@drawable/widget_cat_mascot" />
 
         <TextView
+            android:id="@+id/checklist_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:layout_weight="1"
-            android:text="To Buy"
+            android:text="To Buy · General"
             android:textColor="#2B3445"
             android:textSize="16sp"
             android:textStyle="bold" />

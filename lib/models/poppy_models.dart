@@ -1,6 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 import '../theme/poppy_theme.dart';
 
+enum ChecklistWidgetSection {
+  general('General', 'To Buy · General'),
+  onlineShopping('Online shopping', 'To Buy · Online');
+
+  const ChecklistWidgetSection(this.label, this.widgetTitle);
+  final String label;
+  final String widgetTitle;
+
+  static ChecklistWidgetSection fromName(String? value) {
+    return ChecklistWidgetSection.values.firstWhere(
+      (e) => e.name == value,
+      orElse: () => ChecklistWidgetSection.general,
+    );
+  }
+}
+
 enum AppLockType {
   pin('Numerical PIN'),
   text('Text password');

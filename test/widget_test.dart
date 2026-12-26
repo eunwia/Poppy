@@ -451,4 +451,44 @@ void main() {
     expect(find.text('Verify passcode'), findsNothing);
     expect(find.text('Set up app lock'), findsWidgets);
   });
+
+  testWidgets('Checklist widget slider switches between General and Online shopping', (
+    tester,
+  ) async {
+    final store = PoppyStore();
+    await store.load();
+    await store.addItem(
+      name: 'Rice',
+      price: 500,
+      category: ItemCategory.groceries,
+      timing: BuyTiming.thisPayday,
+    );
+    await store.addItem(
+      name: 'Phone case',
+      price: 150,
+      category: ItemCategory.onlineShopping,
+      timing: BuyTiming.thisPayday,
+      platform: OnlinePlatform.shopee,
+    );
+
+    await tester.pumpWidget(PoppyApp(store: store, skipSplash: true));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+
+    // Default is General: shows Rice, not Phone case.
+    expect(find.text('To Buy · General'), findsOneWidget);
+    expect(find.text('Rice'), findsOneWidget);
+    expect(find.text('Phone case'), findsNothing);
+
+    // Switch slider to Online shopping: shows Phone case, not Rice.
+    await tester.ensureVisible(find.text('Online shopping'));
+    await tester.tap(find.text('Online shopping'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('To Buy · Online'), findsOneWidget);
+    expect(find.text('Phone case'), findsOneWidget);
+    expect(find.text('Rice'), findsNothing);
+  });
 }

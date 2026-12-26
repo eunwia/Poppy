@@ -16,6 +16,7 @@ class PoppyStore extends ChangeNotifier {
   static const _appLockEnabledKey = 'poppy_app_lock_enabled_v1';
   static const _appLockTypeKey = 'poppy_app_lock_type_v1';
   static const _appLockSecretKey = 'poppy_app_lock_secret_v1';
+  static const _checklistSectionKey = 'poppy_checklist_widget_section_v1';
 
   SharedPreferences? _prefs;
   bool _loaded = false;
@@ -24,6 +25,8 @@ class PoppyStore extends ChangeNotifier {
   bool _appLockEnabled = false;
   AppLockType _appLockType = AppLockType.pin;
   String? _appLockSecret;
+  ChecklistWidgetSection _checklistWidgetSection =
+      ChecklistWidgetSection.general;
 
   final List<BuyItem> _items = [];
   final List<BuyItem> _archivedItems = [];
@@ -36,6 +39,7 @@ class PoppyStore extends ChangeNotifier {
   bool get isAppLockEnabled => _appLockEnabled && (_appLockSecret?.isNotEmpty ?? false);
   AppLockType get appLockType => _appLockType;
   int get appLockPinLength => _appLockSecret?.length ?? 4;
+  ChecklistWidgetSection get checklistWidgetSection => _checklistWidgetSection;
   List<BuyItem> get items => List.unmodifiable(_items);
   List<BuyItem> get archivedItems => List.unmodifiable(_archivedItems);
   List<MoneyTransaction> get transactions => List.unmodifiable(_transactions);
@@ -148,6 +152,9 @@ class PoppyStore extends ChangeNotifier {
     _appLockEnabled = _prefs?.getBool(_appLockEnabledKey) ?? false;
     _appLockType = AppLockType.fromName(_prefs?.getString(_appLockTypeKey));
     _appLockSecret = _prefs?.getString(_appLockSecretKey);
+    _checklistWidgetSection = ChecklistWidgetSection.fromName(
+      _prefs?.getString(_checklistSectionKey),
+    );
 
     _loaded = true;
     notifyListeners();
@@ -156,9 +163,15 @@ class PoppyStore extends ChangeNotifier {
 
   void _syncHomeWidget() {
     final unchecked = _items.where((e) => !e.isChecked).toList();
+    final sectionUnchecked = unchecked.where((e) {
+      if (_checklistWidgetSection == ChecklistWidgetSection.onlineShopping) {
+        return e.category == ItemCategory.onlineShopping;
+      }
+      return e.category != ItemCategory.onlineShopping;
+    }).toList();
     final ordered = [
-      ...unchecked.where((e) => e.timing == BuyTiming.thisPayday),
-      ...unchecked.where((e) => e.timing == BuyTiming.later),
+      ...sectionUnchecked.where((e) => e.timing == BuyTiming.thisPayday),
+      ...sectionUnchecked.where((e) => e.timing == BuyTiming.later),
     ];
     final checklistPayload = ordered
         .take(4)
@@ -169,8 +182,17 @@ class PoppyStore extends ChangeNotifier {
       moneyLeft: formatPeso(moneyLeft),
       toBuyTotal: formatPeso(toBuyTotal),
       itemsLeft: unchecked.length,
+      checklistTitle: _checklistWidgetSection.widgetTitle,
+      checklistCount: sectionUnchecked.length,
       checklistJson: jsonEncode(checklistPayload),
     );
+  }
+
+  Future<void> setChecklistWidgetSection(ChecklistWidgetSection section) async {
+    if (_checklistWidgetSection == section) return;
+    _checklistWidgetSection = section;
+    notifyListeners();
+    await _persist();
   }
 
   Future<void> _persist() async {
@@ -201,6 +223,10 @@ class PoppyStore extends ChangeNotifier {
     );
     await _prefs!.setBool(_appLockEnabledKey, _appLockEnabled);
     await _prefs!.setString(_appLockTypeKey, _appLockType.name);
+    await _prefs!.setString(
+      _checklistSectionKey,
+      _checklistWidgetSection.name,
+    );
     if (_appLockSecret != null) {
       await _prefs!.setString(_appLockSecretKey, _appLockSecret!);
     } else {

@@ -11,6 +11,8 @@ class HomeWidgetService {
     required String moneyLeft,
     required String toBuyTotal,
     required int itemsLeft,
+    required String checklistTitle,
+    required int checklistCount,
     required String checklistJson,
   }) async {
     try {
@@ -18,6 +20,8 @@ class HomeWidgetService {
         'moneyLeft': moneyLeft,
         'toBuyTotal': toBuyTotal,
         'itemsLeft': itemsLeft,
+        'checklistTitle': checklistTitle,
+        'checklistCount': checklistCount,
         'checklistJson': checklistJson,
       });
     } on MissingPluginException {
