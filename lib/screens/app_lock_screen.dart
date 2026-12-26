@@ -84,6 +84,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
             'assets/app-lock.png',
             fit: BoxFit.cover,
             alignment: Alignment.topCenter,
+            cacheWidth: 1080,
           ),
           SafeArea(
             child: LayoutBuilder(

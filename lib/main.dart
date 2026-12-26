@@ -86,6 +86,27 @@ class PoppyHomeShell extends StatefulWidget {
 
 class _PoppyHomeShellState extends State<PoppyHomeShell> {
   int _tabIndex = 0;
+  final Set<int> _visitedTabs = {0};
+
+  Widget _buildTab(int index) {
+    if (!_visitedTabs.contains(index)) {
+      return const SizedBox.shrink();
+    }
+    switch (index) {
+      case 0:
+        return ToBuyScreen(store: widget.store);
+      case 1:
+        return MoneyScreen(store: widget.store);
+      case 2:
+        return CalendarScreen(store: widget.store);
+      case 3:
+        return HistoryScreen(store: widget.store);
+      case 4:
+        return ProfileScreen(store: widget.store);
+      default:
+        return const SizedBox.shrink();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -96,18 +117,15 @@ class _PoppyHomeShellState extends State<PoppyHomeShell> {
           body: PoppySkyBackground(
             child: IndexedStack(
               index: _tabIndex,
-              children: [
-                ToBuyScreen(store: widget.store),
-                MoneyScreen(store: widget.store),
-                CalendarScreen(store: widget.store),
-                HistoryScreen(store: widget.store),
-                ProfileScreen(store: widget.store),
-              ],
+              children: List.generate(5, _buildTab),
             ),
           ),
           bottomNavigationBar: _FinchBottomBar(
             currentIndex: _tabIndex,
-            onTap: (index) => setState(() => _tabIndex = index),
+            onTap: (index) => setState(() {
+              _tabIndex = index;
+              _visitedTabs.add(index);
+            }),
           ),
         );
       },

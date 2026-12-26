@@ -703,6 +703,7 @@ class _FinchBuyItemRow extends StatelessWidget {
                         child: Image.asset(
                           item.platform!.assetPath,
                           fit: BoxFit.contain,
+                          cacheWidth: 128,
                         ),
                       )
                     : Padding(
@@ -710,6 +711,7 @@ class _FinchBuyItemRow extends StatelessWidget {
                         child: Image.asset(
                           item.category.assetPath,
                           fit: BoxFit.contain,
+                          cacheWidth: 128,
                         ),
                       ),
               ),

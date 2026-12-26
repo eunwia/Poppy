@@ -213,6 +213,7 @@ class PoppyMascotFrame extends StatelessWidget {
       child: Image.asset(
         assetPath,
         fit: BoxFit.contain,
+        cacheWidth: (size * 3).round(),
       ),
     );
   }

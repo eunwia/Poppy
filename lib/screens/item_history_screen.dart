@@ -198,6 +198,7 @@ class _ArchivedItemRow extends StatelessWidget {
                   child: Image.asset(
                     item.category.assetPath,
                     fit: BoxFit.contain,
+                    cacheWidth: 128,
                   ),
                 ),
               ),

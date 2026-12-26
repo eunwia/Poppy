@@ -297,6 +297,7 @@ class _AddItemDialogState extends State<AddItemDialog> {
                           child: Image.asset(
                             cat.assetPath,
                             fit: BoxFit.contain,
+                            cacheWidth: 128,
                           ),
                         ),
                         const SizedBox(width: 10),

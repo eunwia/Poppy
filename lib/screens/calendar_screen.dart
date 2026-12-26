@@ -562,6 +562,7 @@ class CatMoodIcon extends StatelessWidget {
         child: Image.asset(
           mood.assetPath,
           fit: BoxFit.contain,
+          cacheWidth: (size * 3).round(),
         ),
       ),
     );

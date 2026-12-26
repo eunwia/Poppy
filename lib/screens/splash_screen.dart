@@ -35,8 +35,17 @@ class _SplashScreenState extends State<SplashScreen> {
 
   Future<void> _init() async {
     await precacheImage(_logoProvider, context);
+    if (!mounted) return;
     await Future.wait([
       widget.store.load(),
+      precacheImage(
+        const ResizeImage(AssetImage('assets/cat-wave.png'), width: 256),
+        context,
+      ),
+      precacheImage(
+        const ResizeImage(AssetImage('assets/cat-empty.png'), width: 512),
+        context,
+      ),
       Future<void>.delayed(const Duration(milliseconds: 1400)),
     ]);
     if (mounted) {
