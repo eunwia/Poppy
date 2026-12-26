@@ -187,14 +187,14 @@ class _ArchivedItemRow extends StatelessWidget {
             height: 52,
             child: Center(
               child: Container(
-                width: 36,
-                height: 36,
+                width: 42,
+                height: 42,
                 decoration: BoxDecoration(
                   color: item.category.chipColor,
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.all(6),
+                  padding: const EdgeInsets.all(3),
                   child: Image.asset(
                     item.category.assetPath,
                     fit: BoxFit.contain,

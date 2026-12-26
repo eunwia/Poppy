@@ -287,12 +287,12 @@ class _AddItemDialogState extends State<AddItemDialog> {
                     child: Row(
                       children: [
                         Container(
-                          width: 28,
-                          height: 28,
-                          padding: const EdgeInsets.all(4),
+                          width: 36,
+                          height: 36,
+                          padding: const EdgeInsets.all(2),
                           decoration: BoxDecoration(
                             color: cat.chipColor,
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: BorderRadius.circular(10),
                           ),
                           child: Image.asset(
                             cat.assetPath,
