@@ -232,6 +232,37 @@ class PoppyStore extends ChangeNotifier {
     await _persist();
   }
 
+  /// Reorders a visible subset of items (e.g. This payday or Later) while
+  /// preserving the relative positions of all other items in [_items].
+  Future<void> reorderItems(
+    List<BuyItem> subset,
+    int oldIndex,
+    int newIndex,
+  ) async {
+    if (oldIndex < 0 ||
+        oldIndex >= subset.length ||
+        newIndex < 0 ||
+        newIndex >= subset.length ||
+        oldIndex == newIndex) {
+      return;
+    }
+
+    final reordered = List<BuyItem>.from(subset);
+    final moved = reordered.removeAt(oldIndex);
+    reordered.insert(newIndex, moved);
+
+    final subsetIds = subset.map((e) => e.id).toSet();
+    var cursor = 0;
+    for (var i = 0; i < _items.length; i++) {
+      if (subsetIds.contains(_items[i].id)) {
+        _items[i] = reordered[cursor++];
+      }
+    }
+
+    notifyListeners();
+    await _persist();
+  }
+
   /// Archives all checked-off (bought) items into Item History with a timestamp.
   Future<int> archiveBoughtItems() async {
     final bought = _items.where((e) => e.isChecked).toList();

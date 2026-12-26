@@ -111,6 +111,11 @@ class _ToBuyScreenState extends State<ToBuyScreen> {
     final allItems = store.items;
     final sectionItems = allItems.where(_matchesSection).toList();
     final uncheckedItems = sectionItems.where((e) => !e.isChecked).toList();
+    final thisPaydayItems = uncheckedItems
+        .where((e) => e.timing == BuyTiming.thisPayday)
+        .toList();
+    final laterItems =
+        uncheckedItems.where((e) => e.timing == BuyTiming.later).toList();
     final boughtItems = sectionItems.where((e) => e.isChecked).toList();
     final remainingCount = allItems.where((e) => !e.isChecked).length;
     final generalUncheckedCount = allItems
@@ -380,19 +385,23 @@ class _ToBuyScreenState extends State<ToBuyScreen> {
                 : ListView(
                     padding: const EdgeInsets.fromLTRB(18, 4, 18, 22),
                     children: [
-                      for (final item in uncheckedItems) ...[
-                        PoppySwipeToDelete(
-                          itemKey: ValueKey('buy_${item.id}'),
-                          onConfirmDelete: () =>
-                              _confirmDeleteItem(context, item),
-                          onDelete: () => widget.store.deleteItem(item.id),
-                          child: _FinchBuyItemRow(
-                            item: item,
-                            onToggle: () => _handleToggle(context, item),
-                            onTap: () => _openAddItem(context, item: item),
-                          ),
+                      if (thisPaydayItems.isNotEmpty) ...[
+                        _TimingSectionHeader(
+                          icon: Icons.bolt_rounded,
+                          label: 'This payday (${thisPaydayItems.length})',
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 8),
+                        _buildReorderableTimingList(context, thisPaydayItems),
+                      ],
+                      if (thisPaydayItems.isNotEmpty && laterItems.isNotEmpty)
+                        const _TimingDivider(),
+                      if (laterItems.isNotEmpty) ...[
+                        _TimingSectionHeader(
+                          icon: Icons.schedule_rounded,
+                          label: 'Later (${laterItems.length})',
+                        ),
+                        const SizedBox(height: 8),
+                        _buildReorderableTimingList(context, laterItems),
                       ],
                       _AddGoalFooterRow(
                         onTap: () => _openAddItem(context),
@@ -472,6 +481,119 @@ class _ToBuyScreenState extends State<ToBuyScreen> {
       ),
     );
   }
+
+  Widget _buildReorderableTimingList(
+    BuildContext context,
+    List<BuyItem> items,
+  ) {
+    return ReorderableListView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      buildDefaultDragHandles: false,
+      proxyDecorator: (child, index, animation) {
+        return Material(
+          color: Colors.transparent,
+          elevation: 0,
+          child: child,
+        );
+      },
+      itemCount: items.length,
+      onReorderItem: (oldIndex, newIndex) =>
+          widget.store.reorderItems(items, oldIndex, newIndex),
+      itemBuilder: (context, index) {
+        final item = items[index];
+        return ReorderableDelayedDragStartListener(
+          key: ValueKey('reorder_${item.id}'),
+          index: index,
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: PoppySwipeToDelete(
+              itemKey: ValueKey('buy_${item.id}'),
+              onConfirmDelete: () => _confirmDeleteItem(context, item),
+              onDelete: () => widget.store.deleteItem(item.id),
+              child: _FinchBuyItemRow(
+                item: item,
+                dragIndex: index,
+                onToggle: () => _handleToggle(context, item),
+                onTap: () => _openAddItem(context, item: item),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _TimingSectionHeader extends StatelessWidget {
+  const _TimingSectionHeader({
+    required this.icon,
+    required this.label,
+  });
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Row(
+        children: [
+          Icon(icon, size: 17, color: PoppyColors.white),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: PoppyColors.white,
+                  fontWeight: FontWeight.w700,
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TimingDivider extends StatelessWidget {
+  const _TimingDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              height: 1.5,
+              decoration: BoxDecoration(
+                color: PoppyColors.white.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10),
+            child: Icon(
+              Icons.pets_rounded,
+              size: 13,
+              color: PoppyColors.white.withValues(alpha: 0.75),
+            ),
+          ),
+          Expanded(
+            child: Container(
+              height: 1.5,
+              decoration: BoxDecoration(
+                color: PoppyColors.white.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(999),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _CuteHeaderStat extends StatelessWidget {
@@ -546,11 +668,13 @@ class _FinchBuyItemRow extends StatelessWidget {
     required this.item,
     required this.onToggle,
     required this.onTap,
+    this.dragIndex,
   });
 
   final BuyItem item;
   final VoidCallback onToggle;
   final VoidCallback onTap;
+  final int? dragIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -598,11 +722,24 @@ class _FinchBuyItemRow extends StatelessWidget {
             color: item.isChecked
                 ? PoppyColors.white.withValues(alpha: 0.78)
                 : PoppyColors.white,
-            padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
+            padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
             borderRadius: 18,
             onTap: onTap,
             child: Row(
               children: [
+                if (dragIndex != null) ...[
+                  ReorderableDragStartListener(
+                    index: dragIndex!,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 6),
+                      child: Icon(
+                        Icons.drag_indicator_rounded,
+                        size: 18,
+                        color: PoppyColors.mutedInk.withValues(alpha: 0.55),
+                      ),
+                    ),
+                  ),
+                ],
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

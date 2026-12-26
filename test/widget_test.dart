@@ -294,4 +294,55 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.moodForDate(DateTime(2026, 12, 25)), isNull);
   });
+
+  testWidgets('To Buy separates This payday and Later and supports drag reorder', (
+    tester,
+  ) async {
+    final store = PoppyStore();
+    await store.load();
+    await store.addItem(
+      name: 'First',
+      price: 100,
+      category: ItemCategory.groceries,
+      timing: BuyTiming.thisPayday,
+    );
+    await store.addItem(
+      name: 'Second',
+      price: 200,
+      category: ItemCategory.food,
+      timing: BuyTiming.thisPayday,
+    );
+    await store.addItem(
+      name: 'Later item',
+      price: 300,
+      category: ItemCategory.household,
+      timing: BuyTiming.later,
+    );
+
+    await tester.pumpWidget(PoppyApp(store: store, skipSplash: true));
+    await tester.pumpAndSettle();
+
+    expect(find.text('This payday (2)'), findsOneWidget);
+    expect(find.text('Later (1)'), findsOneWidget);
+    expect(find.byIcon(Icons.drag_indicator_rounded), findsNWidgets(3));
+
+    // Reorder the two This payday items in the store and verify order updates.
+    final paydaySubset = store.items
+        .where((e) => !e.isChecked && e.timing == BuyTiming.thisPayday)
+        .toList();
+    expect(paydaySubset.map((e) => e.name).toList(), ['Second', 'First']);
+
+    await store.reorderItems(paydaySubset, 0, 1);
+    await tester.pumpAndSettle();
+
+    final reorderedPayday = store.items
+        .where((e) => !e.isChecked && e.timing == BuyTiming.thisPayday)
+        .toList();
+    expect(reorderedPayday.map((e) => e.name).toList(), ['First', 'Second']);
+    // Later item remains intact.
+    expect(
+      store.items.where((e) => e.timing == BuyTiming.later).single.name,
+      'Later item',
+    );
+  });
 }
