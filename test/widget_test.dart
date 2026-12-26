@@ -88,6 +88,11 @@ void main() {
     await tester.tap(find.text('History'));
     await tester.pumpAndSettle();
     expect(find.text('No transactions yet'), findsOneWidget);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.text('Home screen widget'), findsOneWidget);
+    expect(find.text('Add widget to home screen'), findsOneWidget);
   });
 
   testWidgets('Swiping left on To Buy item shows delete and confirms before deleting', (

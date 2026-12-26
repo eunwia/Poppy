@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/poppy_models.dart';
+import '../services/home_widget_service.dart';
 
 class PoppyStore extends ChangeNotifier {
   PoppyStore([this._prefs]);
@@ -136,6 +137,15 @@ class PoppyStore extends ChangeNotifier {
 
     _loaded = true;
     notifyListeners();
+    _syncHomeWidget();
+  }
+
+  void _syncHomeWidget() {
+    HomeWidgetService.updateWidget(
+      moneyLeft: formatPeso(moneyLeft),
+      toBuyTotal: formatPeso(toBuyTotal),
+      itemsLeft: _items.where((e) => !e.isChecked).length,
+    );
   }
 
   Future<void> _persist() async {
@@ -164,6 +174,7 @@ class PoppyStore extends ChangeNotifier {
       _dayPaydayTxKey,
       jsonEncode(_dayPaydayTxIds),
     );
+    _syncHomeWidget();
   }
 
   Future<void> addItem({

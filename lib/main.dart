@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/history_screen.dart';
 import 'screens/money_screen.dart';
+import 'screens/profile_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/to_buy_screen.dart';
 import 'state/poppy_store.dart';
@@ -78,6 +79,7 @@ class _PoppyHomeShellState extends State<PoppyHomeShell> {
                 MoneyScreen(store: widget.store),
                 CalendarScreen(store: widget.store),
                 HistoryScreen(store: widget.store),
+                ProfileScreen(store: widget.store),
               ],
             ),
           ),
@@ -107,6 +109,7 @@ class _FinchBottomBar extends StatelessWidget {
       (label: 'Money', icon: Icons.account_balance_wallet_rounded),
       (label: 'Calendar', icon: Icons.calendar_month_rounded),
       (label: 'History', icon: Icons.receipt_long_rounded),
+      (label: 'Profile', icon: Icons.person_rounded),
     ];
 
     return ColoredBox(
@@ -114,7 +117,7 @@ class _FinchBottomBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           child: Row(
             children: List.generate(items.length, (index) {
               final item = items[index];
@@ -129,7 +132,7 @@ class _FinchBottomBar extends StatelessWidget {
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 160),
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
+                          horizontal: 12,
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
