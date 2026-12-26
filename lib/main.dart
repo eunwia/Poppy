@@ -39,7 +39,7 @@ class _PoppyAppState extends State<PoppyApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Poppy',
+      title: 'Pawket',
       debugShowCheckedModeBanner: false,
       theme: PoppyTheme.themeData,
       home: _showSplash

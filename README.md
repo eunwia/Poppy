@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/cat-wave.png" alt="Poppy" width="160" />
+  <img src="assets/cat-wave.png" alt="Pawket" width="160" />
 </p>
 
-<h1 align="center">Poppy</h1>
+<h1 align="center">Pawket</h1>
 
 ## Features
 

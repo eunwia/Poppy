@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.poppy.app" "\0"
-            VALUE "FileDescription", "poppy" "\0"
+            VALUE "FileDescription", "Pawket" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "poppy" "\0"
+            VALUE "InternalName", "pawket" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2026 com.poppy.app. All rights reserved." "\0"
-            VALUE "OriginalFilename", "poppy.exe" "\0"
-            VALUE "ProductName", "poppy" "\0"
+            VALUE "OriginalFilename", "pawket.exe" "\0"
+            VALUE "ProductName", "Pawket" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

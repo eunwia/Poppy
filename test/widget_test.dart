@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:poppy/main.dart';
-import 'package:poppy/models/poppy_models.dart';
-import 'package:poppy/state/poppy_store.dart';
+import 'package:pawket/main.dart';
+import 'package:pawket/models/poppy_models.dart';
+import 'package:pawket/state/poppy_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
