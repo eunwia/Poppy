@@ -125,6 +125,12 @@ class _AddItemDialogState extends State<AddItemDialog> {
   Future<void> _delete() async {
     final existing = widget.existingItem;
     if (existing == null) return;
+    final confirmed = await showPoppyConfirmDialog(
+      context,
+      title: 'Delete item?',
+      message: 'Remove "${existing.name}" from your To Buy list?',
+    );
+    if (!confirmed || !mounted) return;
     await widget.store.deleteItem(existing.id);
     if (mounted) Navigator.of(context).pop();
   }

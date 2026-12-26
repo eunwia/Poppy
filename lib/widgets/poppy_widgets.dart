@@ -304,3 +304,144 @@ Future<void> showPoppyPopup(
     },
   );
 }
+
+/// Confirmation dialog for destructive or risky actions.
+Future<bool> showPoppyConfirmDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  String confirmLabel = 'Delete',
+  String cancelLabel = 'Cancel',
+  Color confirmColor = PoppyColors.red,
+  Color confirmTextColor = PoppyColors.white,
+  Color iconBgColor = PoppyColors.softPink,
+  Color iconColor = PoppyColors.red,
+  IconData icon = Icons.delete_outline_rounded,
+}) async {
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (ctx) {
+      return Dialog(
+        backgroundColor: PoppyColors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(28),
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 380),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 24, 22, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: iconBgColor,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 30, color: iconColor),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(ctx).textTheme.headlineMedium,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  message,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(ctx).textTheme.bodyLarge?.copyWith(
+                        color: PoppyColors.mutedInk,
+                      ),
+                ),
+                const SizedBox(height: 22),
+                Row(
+                  children: [
+                    Expanded(
+                      child: PoppyButton(
+                        label: cancelLabel,
+                        color: PoppyColors.inputBg,
+                        textColor: PoppyColors.ink,
+                        height: 46,
+                        onPressed: () => Navigator.of(ctx).pop(false),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: PoppyButton(
+                        label: confirmLabel,
+                        color: confirmColor,
+                        textColor: confirmTextColor,
+                        height: 46,
+                        onPressed: () => Navigator.of(ctx).pop(true),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+  return confirmed ?? false;
+}
+
+/// Wraps a list row so swiping left reveals a delete action and asks for confirmation.
+class PoppySwipeToDelete extends StatelessWidget {
+  const PoppySwipeToDelete({
+    super.key,
+    required this.itemKey,
+    required this.onConfirmDelete,
+    required this.onDelete,
+    required this.child,
+  });
+
+  final Key itemKey;
+  final Future<bool> Function() onConfirmDelete;
+  final VoidCallback onDelete;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Dismissible(
+      key: itemKey,
+      direction: DismissDirection.endToStart,
+      confirmDismiss: (_) => onConfirmDelete(),
+      onDismissed: (_) => onDelete(),
+      background: const SizedBox.shrink(),
+      secondaryBackground: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        decoration: BoxDecoration(
+          color: PoppyColors.red,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.delete_outline_rounded,
+              color: PoppyColors.white,
+              size: 22,
+            ),
+            SizedBox(width: 6),
+            Text(
+              'Delete',
+              style: TextStyle(
+                fontFamily: 'Fredoka',
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: PoppyColors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
+      child: child,
+    );
+  }
+}

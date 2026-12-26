@@ -320,6 +320,14 @@ class _DayMoodDialogState extends State<_DayMoodDialog> {
   }
 
   Future<void> _clear() async {
+    final confirmed = await showPoppyConfirmDialog(
+      context,
+      title: 'Clear day?',
+      message:
+          'Remove the status, note, and any payday entry for ${formatShortDate(widget.date)}?',
+      confirmLabel: 'Clear',
+    );
+    if (!confirmed || !mounted) return;
     await widget.store.setDayMood(widget.date, null);
     if (mounted) Navigator.of(context).pop();
   }

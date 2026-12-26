@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:poppy/main.dart';
 import 'package:poppy/models/poppy_models.dart';
@@ -87,5 +88,210 @@ void main() {
     await tester.tap(find.text('History'));
     await tester.pumpAndSettle();
     expect(find.text('No transactions yet'), findsOneWidget);
+  });
+
+  testWidgets('Swiping left on To Buy item shows delete and confirms before deleting', (
+    tester,
+  ) async {
+    final store = PoppyStore();
+    await store.load();
+    await store.addItem(
+      name: 'Matcha whisk',
+      price: 350,
+      category: ItemCategory.household,
+      timing: BuyTiming.thisPayday,
+    );
+
+    await tester.pumpWidget(PoppyApp(store: store, skipSplash: true));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Matcha whisk'), findsOneWidget);
+
+    // Swipe left past dismiss threshold.
+    await tester.fling(find.text('Matcha whisk'), const Offset(-400, 0), 1000);
+    await tester.pumpAndSettle();
+
+    // Confirmation dialog appears alongside the swipe-left Delete background.
+    expect(find.text('Delete item?'), findsOneWidget);
+    final topDialog = find.byType(Dialog).last;
+    expect(
+      find.descendant(of: topDialog, matching: find.text('Cancel')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: topDialog, matching: find.text('Delete')),
+      findsOneWidget,
+    );
+
+    // Cancel keeps the item.
+    await tester.tap(
+      find.descendant(of: topDialog, matching: find.text('Cancel')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Matcha whisk'), findsOneWidget);
+    expect(store.items.length, 1);
+
+    // Swipe left again and confirm deletion.
+    await tester.fling(find.text('Matcha whisk'), const Offset(-400, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('Delete item?'), findsOneWidget);
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog).last, matching: find.text('Delete')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Matcha whisk'), findsNothing);
+    expect(store.items, isEmpty);
+  });
+
+  testWidgets('Edit item dialog delete icon requires confirmation', (
+    tester,
+  ) async {
+    final store = PoppyStore();
+    await store.load();
+    await store.addItem(
+      name: 'Desk lamp',
+      price: 650,
+      category: ItemCategory.appliances,
+      timing: BuyTiming.thisPayday,
+    );
+
+    await tester.pumpWidget(PoppyApp(store: store, skipSplash: true));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Desk lamp'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit item'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Delete item'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete item?'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog).last, matching: find.text('Cancel')),
+    );
+    await tester.pumpAndSettle();
+    expect(store.items.length, 1);
+
+    await tester.tap(find.byTooltip('Delete item'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog).last, matching: find.text('Delete')),
+    );
+    await tester.pumpAndSettle();
+    expect(store.items, isEmpty);
+  });
+
+  testWidgets('History swipe-left and edit sheet delete require confirmation', (
+    tester,
+  ) async {
+    final store = PoppyStore();
+    await store.load();
+    await store.addTransaction(
+      type: TransactionType.spent,
+      amount: 250,
+      date: DateTime(2026, 12, 25),
+      note: 'Coffee',
+    );
+
+    await tester.pumpWidget(PoppyApp(store: store, skipSplash: true));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('History'));
+    await tester.pumpAndSettle();
+    expect(find.text('Coffee'), findsOneWidget);
+
+    // Swipe left on transaction row -> confirmation dialog.
+    await tester.fling(find.text('Coffee'), const Offset(-400, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(find.text('Delete entry?'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog).last, matching: find.text('Cancel')),
+    );
+    await tester.pumpAndSettle();
+    expect(store.transactions.length, 1);
+
+    // Open edit sheet and tap delete icon -> confirmation dialog.
+    await tester.tap(find.text('Coffee'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Delete entry'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete entry?'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog).last, matching: find.text('Delete')),
+    );
+    await tester.pumpAndSettle();
+    expect(store.transactions, isEmpty);
+  });
+
+  testWidgets('Item history delete and Calendar clear require confirmation', (
+    tester,
+  ) async {
+    final store = PoppyStore();
+    await store.load();
+    await store.addItem(
+      name: 'Tea set',
+      price: 900,
+      category: ItemCategory.household,
+      timing: BuyTiming.thisPayday,
+    );
+    await store.toggleItemChecked(store.items.first.id);
+    await store.archiveBoughtItems();
+    await store.setDayMood(DateTime(2026, 12, 25), DayMood.workDay, note: 'Shift');
+
+    await tester.pumpWidget(PoppyApp(store: store, skipSplash: true));
+    await tester.pumpAndSettle();
+
+    // Item history delete button -> confirmation dialog.
+    await tester.tap(find.text('Item history'));
+    await tester.pumpAndSettle();
+    expect(find.text('Tea set'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Delete'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete permanently?'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog).last, matching: find.text('Cancel')),
+    );
+    await tester.pumpAndSettle();
+    expect(store.archivedItems.length, 1);
+
+    await tester.tap(find.byTooltip('Delete'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog).last, matching: find.text('Delete')),
+    );
+    await tester.pumpAndSettle();
+    expect(store.archivedItems, isEmpty);
+
+    await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+    await tester.pumpAndSettle();
+
+    // Calendar day clear button -> confirmation dialog.
+    await tester.tap(find.text('Calendar'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('25'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Clear'));
+    await tester.pumpAndSettle();
+    expect(find.text('Clear day?'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog).last, matching: find.text('Cancel')),
+    );
+    await tester.pumpAndSettle();
+    expect(store.moodForDate(DateTime(2026, 12, 25)), DayMood.workDay);
+
+    await tester.tap(find.byTooltip('Clear'));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog).last, matching: find.text('Clear')),
+    );
+    await tester.pumpAndSettle();
+    expect(store.moodForDate(DateTime(2026, 12, 25)), isNull);
   });
 }

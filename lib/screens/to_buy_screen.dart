@@ -61,7 +61,21 @@ class _ToBuyScreenState extends State<ToBuyScreen> {
     }
   }
 
-  Future<void> _handleArchive(BuildContext context) async {
+  Future<void> _handleArchive(BuildContext context, int boughtCount) async {
+    final confirmed = await showPoppyConfirmDialog(
+      context,
+      title: 'Archive bought items?',
+      message: boughtCount == 1
+          ? 'Move 1 bought item to Item history?'
+          : 'Move $boughtCount bought items to Item history?',
+      confirmLabel: 'Archive',
+      confirmColor: PoppyColors.yellow,
+      confirmTextColor: PoppyColors.ink,
+      iconBgColor: PoppyColors.softYellow,
+      iconColor: PoppyColors.ink,
+      icon: Icons.archive_rounded,
+    );
+    if (!confirmed || !context.mounted) return;
     final count = await widget.store.archiveBoughtItems();
     if (!context.mounted || count == 0) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -73,6 +87,14 @@ class _ToBuyScreenState extends State<ToBuyScreen> {
         ),
         behavior: SnackBarBehavior.floating,
       ),
+    );
+  }
+
+  Future<bool> _confirmDeleteItem(BuildContext context, BuyItem item) {
+    return showPoppyConfirmDialog(
+      context,
+      title: 'Delete item?',
+      message: 'Remove "${item.name}" from your To Buy list?',
     );
   }
 
@@ -359,10 +381,16 @@ class _ToBuyScreenState extends State<ToBuyScreen> {
                     padding: const EdgeInsets.fromLTRB(18, 4, 18, 22),
                     children: [
                       for (final item in uncheckedItems) ...[
-                        _FinchBuyItemRow(
-                          item: item,
-                          onToggle: () => _handleToggle(context, item),
-                          onTap: () => _openAddItem(context, item: item),
+                        PoppySwipeToDelete(
+                          itemKey: ValueKey('buy_${item.id}'),
+                          onConfirmDelete: () =>
+                              _confirmDeleteItem(context, item),
+                          onDelete: () => widget.store.deleteItem(item.id),
+                          child: _FinchBuyItemRow(
+                            item: item,
+                            onToggle: () => _handleToggle(context, item),
+                            onTap: () => _openAddItem(context, item: item),
+                          ),
                         ),
                         const SizedBox(height: 10),
                       ],
@@ -386,7 +414,8 @@ class _ToBuyScreenState extends State<ToBuyScreen> {
                               ),
                             ),
                             GestureDetector(
-                              onTap: () => _handleArchive(context),
+                              onTap: () =>
+                                  _handleArchive(context, boughtItems.length),
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 12,
@@ -422,10 +451,16 @@ class _ToBuyScreenState extends State<ToBuyScreen> {
                         ),
                         const SizedBox(height: 10),
                         for (final item in boughtItems) ...[
-                          _FinchBuyItemRow(
-                            item: item,
-                            onToggle: () => _handleToggle(context, item),
-                            onTap: () => _openAddItem(context, item: item),
+                          PoppySwipeToDelete(
+                            itemKey: ValueKey('bought_${item.id}'),
+                            onConfirmDelete: () =>
+                                _confirmDeleteItem(context, item),
+                            onDelete: () => widget.store.deleteItem(item.id),
+                            child: _FinchBuyItemRow(
+                              item: item,
+                              onToggle: () => _handleToggle(context, item),
+                              onTap: () => _openAddItem(context, item: item),
+                            ),
                           ),
                           const SizedBox(height: 10),
                         ],

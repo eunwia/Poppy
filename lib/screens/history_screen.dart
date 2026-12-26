@@ -38,6 +38,22 @@ class _HistoryScreenState extends State<HistoryScreen> {
     }
   }
 
+  Future<bool> _confirmDeleteTransaction(
+    BuildContext context,
+    MoneyTransaction tx,
+  ) {
+    final isPayday = tx.type == TransactionType.payday;
+    final title = tx.note.isNotEmpty
+        ? tx.note
+        : (isPayday ? 'Payday' : 'Spent');
+    return showPoppyConfirmDialog(
+      context,
+      title: 'Delete entry?',
+      message:
+          'Remove "$title" (${formatPeso(tx.amount)}) from History? This will also update your balance.',
+    );
+  }
+
   Future<void> _openEditTransaction(MoneyTransaction tx) async {
     await showModalBottomSheet<void>(
       context: context,
@@ -185,90 +201,96 @@ class _HistoryScreenState extends State<HistoryScreen> {
                           ? tx.note
                           : (isPayday ? 'Payday' : 'Spent');
 
-                      return Row(
-                        children: [
-                          PoppyCard(
-                            padding: EdgeInsets.zero,
-                            borderRadius: 16,
-                            onTap: () => _openEditTransaction(tx),
-                            child: SizedBox(
-                              width: 52,
-                              height: 52,
-                              child: Center(
-                                child: Container(
-                                  width: 36,
-                                  height: 36,
-                                  decoration: BoxDecoration(
-                                    color: isPayday
-                                        ? PoppyColors.softYellow
-                                        : PoppyColors.softPink,
-                                    borderRadius: BorderRadius.circular(11),
-                                  ),
-                                  child: Icon(
-                                    isPayday
-                                        ? Icons.south_west_rounded
-                                        : Icons.north_east_rounded,
-                                    color: isPayday
-                                        ? PoppyColors.ink
-                                        : PoppyColors.red,
-                                    size: 19,
+                      return PoppySwipeToDelete(
+                        itemKey: ValueKey('tx_${tx.id}'),
+                        onConfirmDelete: () =>
+                            _confirmDeleteTransaction(context, tx),
+                        onDelete: () => widget.store.deleteTransaction(tx.id),
+                        child: Row(
+                          children: [
+                            PoppyCard(
+                              padding: EdgeInsets.zero,
+                              borderRadius: 16,
+                              onTap: () => _openEditTransaction(tx),
+                              child: SizedBox(
+                                width: 52,
+                                height: 52,
+                                child: Center(
+                                  child: Container(
+                                    width: 36,
+                                    height: 36,
+                                    decoration: BoxDecoration(
+                                      color: isPayday
+                                          ? PoppyColors.softYellow
+                                          : PoppyColors.softPink,
+                                      borderRadius: BorderRadius.circular(11),
+                                    ),
+                                    child: Icon(
+                                      isPayday
+                                          ? Icons.south_west_rounded
+                                          : Icons.north_east_rounded,
+                                      color: isPayday
+                                          ? PoppyColors.ink
+                                          : PoppyColors.red,
+                                      size: 19,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: PoppyCard(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
-                                vertical: 11,
-                              ),
-                              borderRadius: 18,
-                              onTap: () => _openEditTransaction(tx),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          title,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium,
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          formatShortDate(tx.date),
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .bodyMedium
-                                              ?.copyWith(fontSize: 12.5),
-                                        ),
-                                      ],
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: PoppyCard(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 14,
+                                  vertical: 11,
+                                ),
+                                borderRadius: 18,
+                                onTap: () => _openEditTransaction(tx),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            title,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleMedium,
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            formatShortDate(tx.date),
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyMedium
+                                                ?.copyWith(fontSize: 12.5),
+                                          ),
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Text(
-                                    '${isPayday ? '+' : '-'}${formatPeso(tx.amount)}',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleLarge
-                                        ?.copyWith(
-                                          color: isPayday
-                                              ? PoppyColors.ink
-                                              : PoppyColors.red,
-                                        ),
-                                  ),
-                                ],
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      '${isPayday ? '+' : '-'}${formatPeso(tx.amount)}',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleLarge
+                                          ?.copyWith(
+                                            color: isPayday
+                                                ? PoppyColors.ink
+                                                : PoppyColors.red,
+                                          ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       );
                     },
                   ),
@@ -353,7 +375,19 @@ class _EditTransactionSheetState extends State<_EditTransactionSheet> {
   }
 
   Future<void> _delete() async {
-    await widget.store.deleteTransaction(widget.transaction.id);
+    final tx = widget.transaction;
+    final isPayday = tx.type == TransactionType.payday;
+    final title = tx.note.isNotEmpty
+        ? tx.note
+        : (isPayday ? 'Payday' : 'Spent');
+    final confirmed = await showPoppyConfirmDialog(
+      context,
+      title: 'Delete entry?',
+      message:
+          'Remove "$title" (${formatPeso(tx.amount)}) from History? This will also update your balance.',
+    );
+    if (!confirmed || !mounted) return;
+    await widget.store.deleteTransaction(tx.id);
     if (mounted) Navigator.of(context).pop();
   }
 

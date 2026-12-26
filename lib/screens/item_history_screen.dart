@@ -9,6 +9,15 @@ class ItemHistoryScreen extends StatelessWidget {
 
   final PoppyStore store;
 
+  Future<bool> _confirmDelete(BuildContext context, BuyItem item) {
+    return showPoppyConfirmDialog(
+      context,
+      title: 'Delete permanently?',
+      message:
+          'Permanently remove "${item.name}" from Item history? This cannot be undone.',
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -111,24 +120,34 @@ class ItemHistoryScreen extends StatelessWidget {
                               final item = archived[index];
                               final loggedAt =
                                   item.archivedAt ?? item.createdAt;
-                              return _ArchivedItemRow(
-                                item: item,
-                                loggedAt: loggedAt,
-                                onUndo: () async {
-                                  await store.unarchiveItem(item.id);
-                                  if (!context.mounted) return;
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Restored ${item.name} to To Buy',
+                              return PoppySwipeToDelete(
+                                itemKey: ValueKey('archived_${item.id}'),
+                                onConfirmDelete: () =>
+                                    _confirmDelete(context, item),
+                                onDelete: () =>
+                                    store.deleteArchivedItem(item.id),
+                                child: _ArchivedItemRow(
+                                  item: item,
+                                  loggedAt: loggedAt,
+                                  onUndo: () async {
+                                    await store.unarchiveItem(item.id);
+                                    if (!context.mounted) return;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'Restored ${item.name} to To Buy',
+                                        ),
+                                        behavior: SnackBarBehavior.floating,
                                       ),
-                                      behavior: SnackBarBehavior.floating,
-                                    ),
-                                  );
-                                },
-                                onDelete: () async {
-                                  await store.deleteArchivedItem(item.id);
-                                },
+                                    );
+                                  },
+                                  onDelete: () async {
+                                    final confirmed =
+                                        await _confirmDelete(context, item);
+                                    if (!confirmed) return;
+                                    await store.deleteArchivedItem(item.id);
+                                  },
+                                ),
                               );
                             },
                           ),
