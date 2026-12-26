@@ -91,8 +91,9 @@ void main() {
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
-    expect(find.text('Home screen widget'), findsOneWidget);
-    expect(find.text('Add widget to home screen'), findsOneWidget);
+    expect(find.text('Home screen widgets'), findsOneWidget);
+    expect(find.text('Add summary widget'), findsOneWidget);
+    expect(find.text('Add checklist widget'), findsOneWidget);
   });
 
   testWidgets('Swiping left on To Buy item shows delete and confirms before deleting', (

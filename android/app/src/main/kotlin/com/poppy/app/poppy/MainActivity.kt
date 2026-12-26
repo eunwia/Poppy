@@ -22,6 +22,7 @@ class MainActivity : FlutterActivity() {
                         val moneyLeft = call.argument<String>("moneyLeft") ?: "₱0"
                         val toBuyTotal = call.argument<String>("toBuyTotal") ?: "₱0"
                         val itemsLeft = call.argument<Int>("itemsLeft") ?: 0
+                        val checklistJson = call.argument<String>("checklistJson") ?: "[]"
                         getSharedPreferences(
                             PawketWidgetProvider.PREFS_NAME,
                             Context.MODE_PRIVATE,
@@ -29,19 +30,24 @@ class MainActivity : FlutterActivity() {
                             .putString(PawketWidgetProvider.KEY_MONEY_LEFT, moneyLeft)
                             .putString(PawketWidgetProvider.KEY_TO_BUY, toBuyTotal)
                             .putInt(PawketWidgetProvider.KEY_ITEMS_LEFT, itemsLeft)
+                            .putString(PawketChecklistWidgetProvider.KEY_CHECKLIST_JSON, checklistJson)
                             .apply()
                         PawketWidgetProvider.updateAllWidgets(this)
+                        PawketChecklistWidgetProvider.updateAllWidgets(this)
                         result.success(null)
                     }
 
                     "requestPinWidget" -> {
+                        val style = call.argument<String>("style") ?: "summary"
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                             val manager = AppWidgetManager.getInstance(this)
                             if (manager.isRequestPinAppWidgetSupported) {
-                                val provider = ComponentName(
-                                    this,
-                                    PawketWidgetProvider::class.java,
-                                )
+                                val targetClass = if (style == "checklist") {
+                                    PawketChecklistWidgetProvider::class.java
+                                } else {
+                                    PawketWidgetProvider::class.java
+                                }
+                                val provider = ComponentName(this, targetClass)
                                 val requested = manager.requestPinAppWidget(
                                     provider,
                                     null,

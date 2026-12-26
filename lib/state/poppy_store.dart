@@ -141,10 +141,21 @@ class PoppyStore extends ChangeNotifier {
   }
 
   void _syncHomeWidget() {
+    final unchecked = _items.where((e) => !e.isChecked).toList();
+    final ordered = [
+      ...unchecked.where((e) => e.timing == BuyTiming.thisPayday),
+      ...unchecked.where((e) => e.timing == BuyTiming.later),
+    ];
+    final checklistPayload = ordered
+        .take(4)
+        .map((e) => {'name': e.name, 'price': formatPeso(e.price)})
+        .toList();
+
     HomeWidgetService.updateWidget(
       moneyLeft: formatPeso(moneyLeft),
       toBuyTotal: formatPeso(toBuyTotal),
-      itemsLeft: _items.where((e) => !e.isChecked).length,
+      itemsLeft: unchecked.length,
+      checklistJson: jsonEncode(checklistPayload),
     );
   }
 

@@ -1,22 +1,24 @@
 import 'package:flutter/services.dart';
 
-/// Bridges live Pawket stats to the native home-screen widget.
+/// Bridges live Pawket stats and checklist items to the native home-screen widgets.
 class HomeWidgetService {
   HomeWidgetService._();
 
   static const MethodChannel _channel = MethodChannel('com.pawket.app/widget');
 
-  /// Pushes the latest Money left, To buy total, and item count to the widget.
+  /// Pushes the latest Money left, To buy total, item count, and top checklist items.
   static Future<void> updateWidget({
     required String moneyLeft,
     required String toBuyTotal,
     required int itemsLeft,
+    required String checklistJson,
   }) async {
     try {
       await _channel.invokeMethod<void>('updateWidget', {
         'moneyLeft': moneyLeft,
         'toBuyTotal': toBuyTotal,
         'itemsLeft': itemsLeft,
+        'checklistJson': checklistJson,
       });
     } on MissingPluginException {
       // No native widget handler on web/desktop/widget-test environments.
@@ -25,11 +27,14 @@ class HomeWidgetService {
     }
   }
 
-  /// Asks Android (8+) to show the system "Add to Home screen" pin prompt.
-  /// Returns true if the prompt was triggered, or false if unsupported.
-  static Future<bool> requestPinWidget() async {
+  /// Asks Android (8+) to show the system "Add to Home screen" pin prompt
+  /// for [style] ('summary' or 'checklist'). Returns true if triggered.
+  static Future<bool> requestPinWidget({String style = 'summary'}) async {
     try {
-      final result = await _channel.invokeMethod<bool>('requestPinWidget');
+      final result = await _channel.invokeMethod<bool>(
+        'requestPinWidget',
+        {'style': style},
+      );
       return result ?? false;
     } on MissingPluginException {
       return false;

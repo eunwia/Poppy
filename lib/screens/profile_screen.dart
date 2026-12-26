@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import '../models/poppy_models.dart';
 import '../services/home_widget_service.dart';
@@ -10,19 +11,39 @@ class ProfileScreen extends StatelessWidget {
 
   final PoppyStore store;
 
-  Future<void> _addWidgetToHomeScreen(BuildContext context) async {
+  List<BuyItem> get _previewChecklistItems {
+    final unchecked = store.items.where((e) => !e.isChecked).toList();
+    return [
+      ...unchecked.where((e) => e.timing == BuyTiming.thisPayday),
+      ...unchecked.where((e) => e.timing == BuyTiming.later),
+    ].take(4).toList();
+  }
+
+  Future<void> _addWidgetToHomeScreen(
+    BuildContext context, {
+    required String style,
+    required String widgetLabel,
+  }) async {
+    final unchecked = store.items.where((e) => !e.isChecked).toList();
+    final checklistPayload = _previewChecklistItems
+        .map((e) => {'name': e.name, 'price': formatPeso(e.price)})
+        .toList();
+
     await HomeWidgetService.updateWidget(
       moneyLeft: formatPeso(store.moneyLeft),
       toBuyTotal: formatPeso(store.toBuyTotal),
-      itemsLeft: store.items.where((e) => !e.isChecked).length,
+      itemsLeft: unchecked.length,
+      checklistJson: jsonEncode(checklistPayload),
     );
-    final pinned = await HomeWidgetService.requestPinWidget();
+    final pinned = await HomeWidgetService.requestPinWidget(style: style);
     if (!context.mounted) return;
 
     if (pinned) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Follow the prompt to add Pawket to your home screen!'),
+        SnackBar(
+          content: Text(
+            'Follow the prompt to add $widgetLabel to your home screen!',
+          ),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -30,9 +51,9 @@ class ProfileScreen extends StatelessWidget {
       await showPoppyPopup(
         context,
         assetPath: 'assets/cat-wave.png',
-        title: 'Add Pawket widget',
+        title: 'Add $widgetLabel',
         message:
-            'Long-press an empty space on your home screen, tap Widgets, and drag Pawket onto your screen.',
+            'Long-press an empty space on your home screen, tap Widgets, and drag $widgetLabel onto your screen.',
         buttonLabel: 'Got it!',
         buttonColor: PoppyColors.yellow,
       );
@@ -44,6 +65,7 @@ class ProfileScreen extends StatelessWidget {
     final remainingCount = store.items.where((e) => !e.isChecked).length;
     final itemsLabel =
         remainingCount == 1 ? '1 item left' : '$remainingCount items left';
+    final checklistPreview = _previewChecklistItems;
 
     return SafeArea(
       bottom: false,
@@ -68,7 +90,7 @@ class ProfileScreen extends StatelessWidget {
                         style: Theme.of(context).textTheme.headlineLarge,
                       ),
                       Text(
-                        'Settings & home widget',
+                        'Settings & home widgets',
                         style: Theme.of(context)
                             .textTheme
                             .bodyMedium
@@ -107,11 +129,11 @@ class ProfileScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Home screen widget',
+                              'Home screen widgets',
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
                             Text(
-                              'See your money left & items at a glance',
+                              'Choose a summary card or To Buy checklist',
                               style: Theme.of(context).textTheme.bodyMedium,
                             ),
                           ],
@@ -119,24 +141,13 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 14),
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          PoppyColors.white,
-                          Color(0xFFDFF1FF),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                        color: const Color(0xFFB8E0FF),
-                        width: 1.5,
-                      ),
-                    ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Summary widget',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  _WidgetPreviewFrame(
                     child: Row(
                       children: [
                         Expanded(
@@ -181,42 +192,120 @@ class ProfileScreen extends StatelessWidget {
                                     ),
                               ),
                               const SizedBox(height: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: PoppyColors.softYellow,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: Text(
-                                  itemsLabel,
-                                  style: const TextStyle(
-                                    fontFamily: 'Fredoka',
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: PoppyColors.ink,
-                                  ),
-                                ),
-                              ),
+                              _YellowPill(label: itemsLabel),
                             ],
                           ),
                         ),
                         const SizedBox(width: 6),
                         const PoppyMascotFrame(
                           assetPath: 'assets/cat-wave.png',
-                          size: 92,
+                          size: 90,
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   PoppyButton(
-                    label: 'Add widget to home screen',
+                    label: 'Add summary widget',
                     icon: Icons.add_to_home_screen_rounded,
                     color: PoppyColors.yellow,
-                    onPressed: () => _addWidgetToHomeScreen(context),
+                    onPressed: () => _addWidgetToHomeScreen(
+                      context,
+                      style: 'summary',
+                      widgetLabel: 'Pawket Summary',
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    'To Buy checklist widget',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  _WidgetPreviewFrame(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            const PoppyMascotFrame(
+                              assetPath: 'assets/cat-wave.png',
+                              size: 28,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'To Buy',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                            ),
+                            _YellowPill(label: '$remainingCount left'),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        if (checklistPreview.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            child: Text(
+                              'Nothing to buy yet!',
+                              textAlign: TextAlign.center,
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          )
+                        else
+                          for (final item in checklistPreview)
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: Row(
+                                children: [
+                                  const Text(
+                                    '♡',
+                                    style: TextStyle(
+                                      color: PoppyColors.red,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      item.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            color: PoppyColors.ink,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    formatPeso(item.price),
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .bodyMedium
+                                        ?.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  PoppyButton(
+                    label: 'Add checklist widget',
+                    icon: Icons.checklist_rounded,
+                    color: PoppyColors.skyTop,
+                    onPressed: () => _addWidgetToHomeScreen(
+                      context,
+                      style: 'checklist',
+                      widgetLabel: 'Pawket To Buy',
+                    ),
                   ),
                 ],
               ),
@@ -260,6 +349,61 @@ class ProfileScreen extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WidgetPreviewFrame extends StatelessWidget {
+  const _WidgetPreviewFrame({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            PoppyColors.white,
+            Color(0xFFDFF1FF),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: const Color(0xFFB8E0FF),
+          width: 1.5,
+        ),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _YellowPill extends StatelessWidget {
+  const _YellowPill({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: PoppyColors.softYellow,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontFamily: 'Fredoka',
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+          color: PoppyColors.ink,
         ),
       ),
     );
